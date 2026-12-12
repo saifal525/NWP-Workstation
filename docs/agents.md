@@ -9,6 +9,17 @@ Use `nwp mcp` as a local stdio subprocess with the agent extra installed. The [M
 |verify_precipitation|{"samples":{"forecast":[1,2],"observed":[0,2],"threshold":1}}|Paired mm scores|
 |get_system_capabilities|{}|Host and tool indicators|
 |job_status|{"job_id":"00000000000000000000000000000000"}|Progress for a real local ID only|
+|list_capabilities, list_jobs|{}|Products and units, or recent jobs|
+|fit_domain|config plus west, south, east, north in degrees|Outer grid proposal|
+|generate_namelists|Same config|Review-only text with placeholder geography path|
+|diagnose_wrf_failure, experiment_report|job_id|Stage hints or recipe and elapsed time|
+|compare_experiments|first_id and second_id|Configuration differences|
+|generate_weather_map|job_id, index, product, domain|Writes a uniquely named PNG in the experiment|
+|extract_point_forecast|job_id, lat, lon, product, domain|Nearest series and distances|
+|atmospheric_profile|job_id, lat, lon, index, domain|WRF mass levels|
+|compare_rain|left and right job IDs, valid UTC as YYYY-MM-DD_HH:MM:SS, hours, domain|Matched rainfall differences|
+
+The last four require viewer dependencies. The default server has no solver or network authority. It can produce new local plot files. Setting NWP_ONLINE=1 before launch adds check_gfs with config and optional latest flag. This contacts NOAA's public object storage. Model clients can see returned data, including job locations and recipes, so use local-only clients for sensitive studies. Domain numbers start at 1, frame indices at 0.
 
 Use the active virtual environment's absolute nwp executable if the client cannot inherit PATH. For [Hermes](https://hermesagent.com/docs/user-guide/features/mcp) merge this entry into a user-selected profile, preserving other entries.
 
@@ -35,7 +46,7 @@ This enables run_approved_wrf with the same config as plan_wrf and cancel_approv
 
 ## Chat Completions proposals
 
-The independent `nwp suggest` adapter sends only the supplied text and a fixed format instruction. A server must accept the Chat Completions messages and temperature fields and return one JSON object in message content. No tool calling required. Allocate sufficient context for the request and a short JSON response. No measured minimum. [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) and similar local implementations are candidates. Ollama, llama.cpp, vLLM and hosted providers are untested.
+The independent `nwp suggest` adapter sends the supplied text, generation settings and a fixed format instruction. A server must accept the Chat Completions messages and temperature fields and return one JSON object in message content. No tool calling required. Allocate sufficient context for the request and a short JSON response. No measured minimum. [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) and similar local implementations are candidates. Ollama, llama.cpp, vLLM and hosted providers are untested.
 
 ```sh
 export NWP_AI_BASE=http://127.0.0.1:8000/v1
@@ -44,4 +55,3 @@ nwp suggest 'Plan 6 hours from 2026-12-04T12Z at 38.5 N 98 W with spacing 27000 
 ```
 
 A separately hosted endpoint requires HTTPS and `--allow-remote` on each request. For example, an operator may set NWP_AI_BASE to https://api.openai.com/v1 and supply NWP_AI_KEY via a secret manager. Confirm the endpoint, costs and [provider contract](https://platform.openai.com/docs/api-reference/chat/create) first. Never put keys in prompts. Credentials are sent to the configured endpoint. Remote use shares the entire question, including any coordinates in it. No file attachment, tool execution or automatic retry. A local provider might proxy requests elsewhere. A model can return valid yet unintended settings. Only reviewed recipes should be used.
-

@@ -52,7 +52,7 @@
     "version": "8.5.1"
   },
   "colorama": {
-    "license_metadata": "review",
+    "license_metadata": "BSD family, see colorama LICENSE.txt",
     "version": "0.4.6"
   },
   "contourpy": {
@@ -64,7 +64,7 @@
     "version": "51.0.1"
   },
   "cycler": {
-    "license_metadata": "review distribution notice",
+    "license_metadata": "BSD family, see upstream binary and component notices",
     "version": "0.12.1"
   },
   "f90nml": {
@@ -124,11 +124,11 @@
     "version": "2025.9.1"
   },
   "kiwisolver": {
-    "license_metadata": "review distribution notice",
+    "license_metadata": "BSD family, see upstream binary and component notices",
     "version": "1.5.1"
   },
   "matplotlib": {
-    "license_metadata": "review distribution notice",
+    "license_metadata": "Matplotlib license, separate font notices",
     "version": "3.11.2"
   },
   "mcp": {
@@ -232,7 +232,7 @@
     "version": "2026.9.1"
   },
   "scipy": {
-    "license_metadata": "review distribution notice",
+    "license_metadata": "BSD family, see upstream binary and component notices",
     "version": "1.18.1"
   },
   "setuptools": {
@@ -248,7 +248,7 @@
     "version": "1.10.0"
   },
   "traitlets": {
-    "license_metadata": "review distribution notice",
+    "license_metadata": "BSD family, see upstream binary and component notices",
     "version": "5.16.1"
   },
   "truststore": {

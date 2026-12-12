@@ -1,54 +1,79 @@
 # NWP Workstation
 
-**A local numerical weather prediction workstation for WRF experiments, visualization and verification.**
+**An open-source numerical weather prediction workstation for simulation, visualization, verification and AI-assisted atmospheric science.**
 
-By [Saif Obaid Saif AlDarmaki](https://github.com/saifal525) · 0.1.0a1 · research alpha
+[Saif Obaid Saif AlDarmaki](https://github.com/saifal525) · Research alpha · [First run](docs/install.md) · [WRF tutorial](docs/wrf.md) · [Local models](docs/local-models.md) · [Validation](docs/validation.md)
 
-![Workstation showing a synthetic temperature field and point meteogram](docs/viewer.png)
+![NWP Workstation showing an offline example with a temperature field, forecast timeline and point meteogram](docs/viewer.png)
 
-Design nested Lambert grids, inspect the estimated cost, run an external WRF installation on Linux and explore the resulting NetCDF history. The viewer works offline with a synthetic example. No account, agent or language model is required.
+Use the graphical viewer without an account or language model. Design a regional experiment, inspect its budget and run a local WRF installation from Linux. If you use an AI assistant, give it the same planning and analysis tools through MCP.
 
-## Five-minute viewer tour
+## First start
 
-Use Python 3.11 or newer. Python 3.12 was used for development. From this source directory on Linux or in WSL2, run
+Download the [release](https://github.com/saifal525/NWP-Workstation/releases) source archive, extract it and open the project directory. Alternatively clone the source.
 
 ```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install '.[viewer]'
-nwp doctor
-nwp demo training.nc
-nwp start training.nc
+git clone https://github.com/saifal525/NWP-Workstation.git
+cd NWP-Workstation
 ```
 
-On Windows use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` for the first two steps. Open [the local viewer](http://127.0.0.1:8931/). Select precipitation and scrub the timeline. The example simulates a moving rain cell with a cumulative rainfall field. Stop the server with Ctrl+C.
+**Windows 11** · Open `setup.cmd` and choose **viewer**. For numerical simulations choose **wrf** to use Ubuntu via WSL2. Complete Ubuntu initialization first if prompted.
 
-![Synthetic rainfall accumulation in millimetres](docs/rain.gif)
+**Linux or Ubuntu in WSL2** · Run `./install` and choose a profile. For repeated use activate the environment with `. .nwp-linux/bin/activate`. On Windows use `.nwp-win\Scripts\Activate.ps1` in PowerShell.
 
-## What has been exercised
-
-|Capability|Evidence and boundaries|
-|---|---|
-|WRF-ARW 4.7.1 and WPS 4.7.0|Six-hour 27 km and 27→9 km GFS integrations on Ubuntu 24.04 in WSL2. Two and four ranks respectively. Seven hourly files per domain.|
-|Domain design|One to three grids, adjacent ratio 3. Plans for 9→3→1 km are experimental and blocked from execution.|
-|Visualization|WRF-style T2 and RAINC + RAINNC, nearest-cell meteogram, PNG and GIF. Trusted local files only.|
-|Verification|Paired interval rainfall scores and contingency counts. Users supply matched observations.|
-|Interfaces|CLI, loopback FastAPI, browser and optional MCP stdio. CLI solver submission plus optional single-use operator approval for API and MCP.|
-|AI|Optional Chat Completions proposal adapter. Fixture tested. No live provider or third-party agent certified.|
-|Portability|Windows viewer and WSL2 model path exercised. Native Linux and macOS installations require separate validation.|
-
-## Choose an installation
-
-On Linux or WSL2 a clean checkout also supports the optional installer. Run `sh install viewer`, `sh install science`, `sh install wrf`, `sh install agent` or `sh install full` and activate the new environment with `. .venv/bin/activate`.
-
-Install with `python -m pip install '.'` for standard-library planning and Linux WRF orchestration. Select `'.[viewer]'` for the graphical client, `'.[viewer,science]'` for Skew-T, `'.[agent]'` for MCP or `'.[viewer,science,agent,test]'` for development. No profile installs compilers, model binaries or geography. Allow roughly 12 GiB working space and 8 GiB available RAM for the small nested tutorial, in addition to software and static data. These are planning estimates. No GPU is required.
-
-## Recipes and analysis
+The installer checks the computer, offers to install missing Python dependencies and can launch the offline demonstration. Simulation requires externally installed WRF, WPS and geography. [Installation profiles, prerequisite checks and manual setup](docs/install.md).
 
 ```sh
-nwp plan examples/nests.json
-nwp domain examples/nests.json > outlines.geojson
+nwp doctor
+nwp start
+```
+
+Open [the local viewer](http://127.0.0.1:8931/). Move the slider, choose precipitation and extract a point series. Stop with Ctrl+C. The demonstration is synthetic and works offline after installation.
+
+![Synthetic example of cumulative rainfall over nine hours](docs/rain.gif)
+
+## Two ways to operate the same model
+
+|Manual operation|Optional model assistance|
+|---|---|
+|Enter the center and resolutions under Domain planner. Download the recipe.|Ask a local model to propose a recipe. Inspect all settings on the same screen.|
+|Use `nwp plan examples/triple.json` to estimate costs.|Use `nwp suggest` for a JSON proposal or `nwp local` for one tool call.|
+|Use `nwp guide --recipe examples/plains.json` for a reviewed Linux workflow.|Use `nwp guide --ask` for the same steps starting with natural language.|
+|Check `nwp list`, `nwp status ID` and `nwp report ID`.|Attach `nwp mcp` to a compatible client. An operator can authorize one exact recipe for execution.|
+
+Read the [local model walkthrough](docs/local-models.md) and [MCP, Hermes and cloud guide](docs/agents.md). Model weights and credentials stay outside the distribution.
+
+## Regional domains
+
+Choose a center or fit the outer grid to a geographic box. Automatic projection selection covers low, middle and high latitudes. The current design uses one to three centered grids of equal point counts at 3:1 ratios. Review terrain coverage and grid placement before committing substantial resources.
+
+![Domain planner with a 9, 3 and 1 km example around Japan. This is a planning illustration.](docs/domain.png)
+
+```sh
+nwp bounds examples/nests.json -105 34 -92 43
+nwp domain examples/triple.json > outlines.geojson
+nwp availability examples/plains.json
 nwp compare examples/plains.json examples/physics.json
+```
+
+## Tested scope
+
+|Area|Evidence and limits|
+|---|---|
+|WRF-ARW 4.7.1 and WPS 4.7.0|Real six-hour GFS integrations at 27 km, 27→9 km and 9→3→1 km with hourly histories. See [numerical results](docs/validation.md).|
+|Inputs|GFS 0.25° GRIB2, user-supplied WRF NetCDF history and synthetic examples. No bundled forcing.|
+|Surface products|Temperature, dew point, humidity, wind speed, surface pressure, boundary layer height and accumulated rainfall when variables exist.|
+|Profiles|Skew-T, nearest-cell time-height and vertical sections on compatible WRF files.|
+|Verification|Paired rainfall scores and matched-window experiment differences. Users supply quality-controlled pairs.|
+|Interfaces|CLI, FastAPI, browser, stdio MCP, local Chat Completions. No mandatory AI component.|
+|Systems|Windows viewer and Ubuntu 24.04 under WSL2 tested. Other Linux distributions and macOS require separate validation.|
+
+Allow roughly 12 GiB working space and 8 GiB available RAM for the nested tutorial in addition to the software and static geography. No GPU is required. Forecast skill has not been established. ICON, ensemble prediction, assimilation, restart, satellite verification and operational delivery are outside this alpha.
+
+## Explore a forecast
+
+```sh
+nwp demo training.nc
 nwp plot training.nc temperature.png --index 3
 nwp animate training.nc accumulation.gif --product rain
 nwp point training.nc 38.5 -98
@@ -56,24 +81,24 @@ nwp sounding examples/profile.json sounding.png
 nwp verify examples/rain.json
 ```
 
-The included profile and observation pairs are synthetic. [WRF tutorial and scientific methods](docs/wrf.md) · [Six user paths and troubleshooting](docs/guides.md) · [Agents and privacy](docs/agents.md) · [Third-party software and data](THIRD_PARTY_NOTICES.md)
+The example sounding and verification pairs are synthetic. See the [six user guides](docs/guides.md) for analysis, sensitivity experiments and troubleshooting.
 
-## Interfaces
+## Architecture and API
 
 ```mermaid
 flowchart TD
-  Browser --> FastAPI
-  FastAPI --> Core
-  CLI --> Core
-  MCP --> Core
-  Proposal --> Core
-  Core --> Domains
-  Core --> Verification
-  Core --> NetCDF
-  CLI --> Jobs --> WPS --> REAL --> WRF --> NetCDF
+ Browser --> FastAPI
+ FastAPI --> Core
+ CLI --> Core
+ MCP --> Core
+ LocalModel --> CLI
+ Core --> Verification
+ Core --> Domains
+ Core --> NetCDF
+ Core --> Jobs --> WPS --> REAL --> WRF --> NetCDF
 ```
 
-While the viewer runs, use the [OpenAPI schema](http://127.0.0.1:8931/openapi.json) or try
+With the viewer running, inspect the [OpenAPI schema](http://127.0.0.1:8931/openapi.json) or run
 
 ```sh
 curl http://127.0.0.1:8931/capabilities
@@ -81,9 +106,6 @@ curl -H 'Content-Type: application/json' -d @examples/nests.json http://127.0.0.
 curl -H 'Content-Type: application/json' -d @examples/rain.json http://127.0.0.1:8931/verify
 ```
 
-`GET /map?index=2&product=rain` returns PNG. `GET /point?lat=38&lon=-98` returns the nearest series. `GET /jobs` and `GET /jobs/{key}` report progress. An explicit JSON POST to `/jobs/{key}/cancel` requests cancellation. Loopback assumes a trusted single-user machine. Never expose this service publicly.
+`GET /map?index=2&product=rain` returns PNG. `GET /point?lat=38&lon=-98` returns a time series. `GET /jobs` and `GET /jobs/{key}` report progress. An explicit JSON POST to `/jobs/{key}/cancel` requests cancellation. Use only on trusted single-user hosts.
 
-## Limits and contributions
-
-Only the demonstrated GFS configuration has real integration evidence. No ICON, ensemble, data assimilation, restart, satellite verification or operational forecasting support. Forecast correctness cannot be inferred from successful integration. See [contributing](CONTRIBUTING.md), [security](SECURITY.md), [citation](CITATION.cff) and [Apache 2.0](LICENSE).
-
+[Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [Citation](CITATION.cff) · [Data and software notices](THIRD_PARTY_NOTICES.md) · [Apache 2.0](LICENSE)

@@ -1,17 +1,16 @@
 #!/bin/sh
 set -eu
-profile=${1:-viewer}
-case "$profile" in
-  viewer) package='.[viewer]' ;;
-  science) package='.[viewer,science]' ;;
-  wrf) package='.' ;;
-  agent) package='.[agent]' ;;
-  full) package='.[viewer,science,agent,test]' ;;
-  *) echo 'Choose viewer, science, wrf, agent or full'; exit 2 ;;
-esac
-if [ -e .venv ]; then echo 'Choose a clean directory or manually install in your environment.'; exit 1; fi
-python3 -m venv .venv
-.venv/bin/python -m pip install "$package"
-.venv/bin/nwp doctor
-echo 'Activate with . .venv/bin/activate'
+cd "$(dirname "$0")"
+if ! python3 -c 'import sys,venv,ensurepip; assert sys.version_info >= (3,11)' 2>/dev/null; then
+  if [ "${1:-}" != "--check" ] && command -v apt-get >/dev/null; then
+    printf 'Install Python 3 and venv using apt (requires sudo)? [y/N] '
+    read -r answer
+    if [ "$answer" = y ]; then
+      sudo apt-get update
+      sudo apt-get install python3 python3-venv
+    fi
+  fi
+  python3 -c 'import sys,venv,ensurepip; assert sys.version_info >= (3,11)' || { echo 'Install Python 3.11+ and python3-venv'; exit 1; }
+fi
+exec python3 first_run.py "$@"
 

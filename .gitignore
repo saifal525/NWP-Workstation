@@ -1,4 +1,12 @@
 .venv/
+.nwp-linux/
+.nwp-win/
+forcing/
+*.nc4
+wrfout*
+*.grb*
+*.egg
+*.tar.gz
 *.log
 *.egg-info/
 __pycache__/

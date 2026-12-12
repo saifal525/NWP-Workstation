@@ -2,7 +2,7 @@
 
 ### Meteorologist
 
-Follow the README viewer tour. Load a trusted WRF history file with `nwp start FILE`. Use the slider and export the map. The color scale is fixed across frames and clips visual extremes. Temperatures subtract 273.15 from kelvin. Rain adds RAINC and RAINNC in mm and does not difference intervals or repair bucket resets. Nearest point follows spherical distance, including when the requested location is outside the grid. Check the distance.
+Follow the README viewer tour. Load a trusted WRF history file with `nwp start FILE`. Use the slider and export the map. Click to enlarge a plot. With native WRF pressure and thermodynamic fields, expand Vertical diagnostics to plot a transect or time-height section. For Skew-T install the science profile. The color scale is fixed across frames and clips visual extremes. Temperatures subtract 273.15 from kelvin. Rain adds RAINC and RAINNC in mm and does not difference intervals or repair bucket resets. Nearest point follows spherical distance, including when the requested location is outside the grid. Check the distance.
 
 ### Researcher
 
@@ -14,7 +14,7 @@ Create training.nc. Plot frame zero and frame eight and explain the difference b
 
 ### Local model developer
 
-Use the [proposal interface](agents.md) with a local server. Compare the returned recipe with your prompt and confirm units manually. Test malformed JSON and missing coordinates.
+Use the [local model walkthrough](local-models.md) with a local server. Compare the returned recipe with your prompt and confirm units manually. Test malformed JSON and missing coordinates.
 
 ### Hermes user
 
@@ -27,4 +27,3 @@ Use a compatible MCP client with a deliberately chosen provider and a synthetic 
 ### Troubleshooting
 
 Missing imports usually indicate a missing extra. Run doctor inside the actual solver environment. Check Vtable.GFS, GEOGRID.TBL.ARW and METGRID.TBL.ARW if WPS fails. Inspect the stage stdout and rsl.error.0000 for missing fields, MPI failures and CFL violations. A launch lock failure means another worker holds the same root. A crash can leave stale status. Confirm the operating-system process state before retrying. Preserve the failed experiment and use a new ID.
-
