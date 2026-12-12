@@ -22,7 +22,8 @@ def test_smoke(tmp_path):
         assert c.post('/verify',json={'forecast':[3],'observed':[5]}).json()['bias_mm']==-2
         assert c.get('/',headers={'host':'example.org'}).status_code==400
 
-def test_mcp():
+def test_mcp(monkeypatch):
+    monkeypatch.delenv('NWP_APPROVED_RECIPE',raising=False)
     async def exercise():
         async with Client(StdioServerParameters(command=sys.executable,args=['-m','nwp_workstation.cli','mcp'])) as c:
             tools=await c.list_tools()

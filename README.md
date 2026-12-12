@@ -33,7 +33,7 @@ On Windows use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` for the
 |Domain design|One to three grids, adjacent ratio 3. Plans for 9→3→1 km are experimental and blocked from execution.|
 |Visualization|WRF-style T2 and RAINC + RAINNC, nearest-cell meteogram, PNG and GIF. Trusted local files only.|
 |Verification|Paired interval rainfall scores and contingency counts. Users supply matched observations.|
-|Interfaces|CLI, loopback FastAPI, browser and optional MCP stdio. Solver submission is local CLI only.|
+|Interfaces|CLI, loopback FastAPI, browser and optional MCP stdio. CLI solver submission plus optional single-use operator approval for API and MCP.|
 |AI|Optional Chat Completions proposal adapter. Fixture tested. No live provider or third-party agent certified.|
 |Portability|Windows viewer and WSL2 model path exercised. Native Linux and macOS installations require separate validation.|
 

@@ -27,6 +27,12 @@ mcp_servers:
 
 For [Codex](https://developers.openai.com/codex/mcp/) and [Claude Code](https://code.claude.com/docs/en/mcp) select stdio with command nwp and argument mcp. Check the client's trust and transmission policies. OpenClaw is unverified. Set NWP_EXPERIMENTS consistently in processes sharing job IDs.
 
+## Optional execution on Linux
+
+The operator can set NWP_APPROVED_RECIPE to an absolute path to an operator-controlled JSON recipe and NWP_INPUTS to an absolute GFS cycle directory. Use a private, stable NWP_EXPERIMENTS directory. Keep those files and the server environment outside agent write access. Set the WRF installation paths and resource policy first. Restart the chosen server after configuring the environment. The default has no launch endpoint.
+
+This enables run_approved_wrf with the same config as plan_wrf and cancel_approved_wrf with a job_id. Alternatively POST the recipe itself as JSON to /jobs. An exact match after default expansion can spend the authorization once per experiment root, even on failure. Check the resulting job ID with job_status or GET /jobs/{key}. A different root creates a different authorization scope. Unset both variables and stop the service after use. Anyone able to access the enabled server can spend the approval. This is for trusted single-user hosts only. Authorization has isolated tests, live agent-driven execution is unqualified.
+
 ## Chat Completions proposals
 
 The independent `nwp suggest` adapter sends only the supplied text and a fixed format instruction. A server must accept the Chat Completions messages and temperature fields and return one JSON object in message content. No tool calling required. Allocate sufficient context for the request and a short JSON response. No measured minimum. [LM Studio](https://lmstudio.ai/docs/developer/openai-compat) and similar local implementations are candidates. Ollama, llama.cpp, vLLM and hosted providers are untested.

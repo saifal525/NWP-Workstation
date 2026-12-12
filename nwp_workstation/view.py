@@ -80,7 +80,8 @@ def render(frame,product):
         try:
             temp=product=='temperature'
             label='2 m temperature (°C)' if temp else 'RAINC + RAINNC (mm)'
-            mesh=ax.pcolormesh(x,y,a,cmap='coolwarm' if temp else 'YlGnBu',shading='auto',vmin=-20 if temp else 0,vmax=40 if temp else 30)
+            norm=matplotlib.colors.Normalize(-20,40) if temp else matplotlib.colors.BoundaryNorm([0,.1,.25,.5,1,2,4,8,12,20,30,50,80],256)
+            mesh=ax.pcolormesh(x,y,a,cmap='coolwarm' if temp else 'YlGnBu',shading='auto',norm=norm)
             fig.colorbar(mesh,label=label,extend='both' if temp else 'max')
             ax.set(xlabel='Longitude (°E)',ylabel='Latitude (°N)',aspect=1/np.cos(np.radians(np.mean(y))))
             ax.set_title(('SYNTHETIC' if frame[3] else 'Local data')+'   /   '+frame[2].replace('_',' ')+' UTC',loc='left')

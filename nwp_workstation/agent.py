@@ -1,7 +1,7 @@
-"""Typed read-only interfaces. No credentials, network, shell or solver tools."""
+"""Typed local interfaces. No credentials, network, shell or solver tools."""
 from mcp.server.mcpserver import MCPServer
 from .core import Recipe,doctor,scores
-from . import jobs
+from . import jobs,automation
 from .schemas import Config,Rain
 server=MCPServer('NWP Workstation')
 
@@ -31,5 +31,16 @@ def job_status(job_id:str)->dict:
     """Read progress by 32 hexadecimal character job ID, without raw logs."""
     s=jobs.status(job_id)
     return {k:s[k] for k in ['id','stage','completed','status'] if k in s}
+
+if automation.enabled():
+    @server.tool()
+    def run_approved_wrf(config:Config)->dict:
+        """Spend one operator authorization on an exact WRF recipe. Returns queued job ID."""
+        return automation.launch(Recipe(**config.model_dump()))
+
+    @server.tool()
+    def cancel_approved_wrf(job_id:str)->dict:
+        """Request cancellation of the approved active WRF job by hexadecimal ID."""
+        return automation.stop(job_id)
 
 

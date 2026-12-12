@@ -4,7 +4,7 @@ from fastapi import FastAPI,Response,Request
 from fastapi.responses import HTMLResponse,JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .core import Recipe,scores,doctor
-from . import jobs,view
+from . import jobs,view,automation
 from .schemas import Config,Rain
 
 def create(data):
@@ -47,5 +47,8 @@ def create(data):
     def status(key:str):return jobs.status(key)
     @app.post('/jobs/{key}/cancel')
     def cancel(key:str):return jobs.cancel(key)
+    if automation.enabled():
+        @app.post('/jobs',status_code=202)
+        def submit(config:Config):return automation.launch(Recipe(**config.model_dump()))
     return app
 
