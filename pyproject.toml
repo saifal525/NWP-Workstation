@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nwp-workstation"
+version = "0.1.0a1"
+license = {file = "LICENSE"}
+description = "Local WRF experiment planning, visualization and verification"
+authors = [{name="Saif Obaid Saif AlDarmaki"}]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+viewer = ["fastapi>=0.115,<1","uvicorn>=0.30,<1","numpy>=1.26,<3","netCDF4>=1.7,<2","matplotlib>=3.9,<4","pillow>=10"]
+science = ["metpy>=1.6,<2"]
+agent = ["mcp>=2.3,<3"]
+test = ["pytest>=8","httpx>=0.27","f90nml>=1.4"]
+
+[project.scripts]
+nwp = "nwp_workstation.cli:main"
+
+[tool.setuptools]
+packages = ["nwp_workstation"]
+
+[tool.setuptools.package-data]
+nwp_workstation = ["*.html"]
+

@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NWP Workstation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf3f6;color:#102f41;font:15px system-ui,sans-serif}header{background:#102f41;color:white;padding:18px 5%;display:flex;align-items:center;gap:15px}header b{font-size:21px;letter-spacing:-.7px}header small{margin-left:auto;color:#94e5d8}svg{vertical-align:middle}main{max-width:1350px;margin:auto;padding:0 4% 40px}nav{display:flex;gap:22px;overflow:auto;margin-bottom:20px;border-bottom:1px solid #cad8de}button,input,select,textarea,a{font:inherit;border:1px solid #c8d6dc;border-radius:6px;padding:9px;color:inherit;background:white}button,a{cursor:pointer}button:hover,a:hover{background:#d2ece9}nav button{border:0;background:none;white-space:nowrap;border-radius:0;padding:16px 4px}nav .on{color:#00645f;border-bottom:3px solid #00776e;font-weight:650}h1{font-size:24px;letter-spacing:-.7px;margin:0 0 10px}h2{font-size:16px;margin:0 0 12px}small,label{font-size:13px;font-weight:550}article,aside{background:white;border:1px solid #d5e1e6;border-radius:12px;padding:20px;min-width:0}aside{align-self:start}.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px}.bar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}input[type=range]{flex:1;accent-color:#00776e;min-width:110px}img{width:100%;display:block}a{text-decoration:none}.go{background:#00675f;color:white;border-color:#00675f}.go:hover{background:#004a46}aside input,select{width:100%;margin:6px 0 12px}hr{border:0;border-top:1px solid #dae3e6;margin:22px 0}textarea,pre{display:block;width:100%;font:14px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}textarea{height:205px;background:#f4f8fa;margin:10px 0}#error{color:#a21b27}#banner{background:#d7f2ec;color:#14584e;padding:6px 10px;border-radius:5px;font-weight:600;margin-left:auto}#plot{width:100%;height:132px}p{line-height:1.5;color:#415e6d}#stamp{font-variant-numeric:tabular-nums} @media(max-width:800px){.grid{grid-template-columns:1fr}header small{display:none}article{padding:12px}}
+</style>
+<header><svg width="42" height="32" viewBox="0 0 42 32" fill="none" stroke="#66dac9" stroke-width="2.5"><path d="M1 10Q9 1 21 7T41 5M1 18Q9 9 21 15T41 13M1 26Q9 17 21 23T41 21"/></svg><b>NWP Workstation</b><small>LOCAL SESSION</small></header>
+<main><nav><button class="on">Forecast viewer</button><button>Domain planner</button><button>Verification</button><button>Jobs</button><button>Diagnostics</button></nav>
+<p role="alert" id="error"></p>
+<section><div class="grid"><article><div class="bar"><h1 id="heading">2 m temperature</h1><small id="banner">Loading</small></div>
+<img id="map" alt="Forecast map with geographic coordinates and colour scale"><div class="bar"><button id="prev" aria-label="Previous hour">‹</button><input id="slider" aria-label="Forecast frame" type="range" min="0" value="0"><button id="next" aria-label="Next hour">›</button><a id="save" download="map.png">Save PNG</a></div></article>
+<aside><h2>Forecast time</h2><b id="stamp"></b><hr><label>Field<select id="product"><option value="temperature">2 m temperature · °C</option><option value="rain">Total precipitation · mm</option></select></label>
+<hr><h2>Point meteogram</h2><div class="bar"><label>Latitude °N<input id="lat" type="number" value="38.5" step=".1"></label><label>Longitude °E<input id="lon" type="number" value="-98" step=".1"></label></div><button id="sample" class="go">Extract nearest cell</button><p id="note"></p><svg id="plot" viewBox="0 0 250 135"></svg></aside></div></section>
+<section hidden><article><h1>Domain planner</h1><p>Lambert projection · metres · UTC. All grids share dimensions. Planning only. Inner spacings require a 3:1 ratio.</p><textarea id="config" aria-label="Experiment JSON">{
+ "start": "2026-12-04T12Z", "lat": 38.5, "lon": -98,
+ "spacing": [27000, 9000], "nx": 61, "ny": 61,
+ "hours": 6, "ranks": 4
+}</textarea><button class="go" id="plan">Validate and estimate</button><div><canvas width="620" height="360" style="max-width:100%" hidden id="domain"></canvas></div><pre id="planned"></pre></article></section>
+<section hidden><article><h1>Precipitation verification</h1><p>Match sites and accumulation windows first. Enter totals and threshold in millimetres.</p><textarea id="pairs" aria-label="Paired totals">{"forecast":[0,2,4,0],"observed":[0,0,3,1],"threshold":1}</textarea><button id="verify" class="go">Calculate scores</button><pre id="scores"></pre></article></section>
+<section hidden><article><h1>Local experiments</h1><button id="refresh">Refresh</button><pre id="jobs"></pre></article></section>
+<section hidden><article><h1>System diagnostics</h1><pre id="doctor"></pre></article></section></main>
+<script>
+const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll('nav button')],sections=document.querySelectorAll('section');
+buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(x=>x.classList.toggle('on',x===b));sections.forEach((s,j)=>s.hidden=i!==j);el('error').textContent='';if(i===3)el('refresh').click()});
+const fmt=x=>JSON.stringify(x,null,2);
+async function api(path,body){el('error').textContent='';let r=await fetch('/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body}:{}),data=await r.json();if(!r.ok)throw Error(fmt(data.detail));return data}
+window.onunhandledrejection=e=>el('error').textContent=e.reason.message;
+let cap,seq=0;const slider=el('slider'),product=el('product');
+function show(){let url='/map?index='+slider.value+'&product='+product.value;el('stamp').textContent=cap.times[slider.value].replace('_',' ')+' UTC';el('map').src=el('save').href=url;el('heading').textContent=product.selectedOptions[0].text.split(' ·')[0]}
+el('map').onerror=()=>el('error').textContent='Could not render the selected field. Check variables and units.';
+slider.oninput=show;el('prev').onclick=()=>{slider.stepDown();show()};el('next').onclick=()=>{slider.stepUp();show()};
+el('plan').onclick=async()=>{
+let c=el('domain'),ctx=c.getContext('2d'),v=el('config').value;c.hidden=true;el('planned').textContent='';
+let plan=await api('plan',v);el('planned').textContent=fmt(plan);
+let rings=(await api('domain',v)).features.map(f=>f.geometry.coordinates[0]),xs=rings[0].map(p=>p[0]),ys=rings[0].map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs),y1=Math.max(...ys);
+c.hidden=false;ctx.fillStyle='#edf3f6';ctx.fillRect(0,0,620,360);ctx.font='14px system-ui';
+ctx.fillStyle='#234257';ctx.fillText('Approximate outlines · longitude '+x0.toFixed(2)+' to '+x1.toFixed(2)+' °E · latitude '+y0.toFixed(2)+' to '+y1.toFixed(2)+' °N',12,22);
+rings.forEach((ring,i)=>{ctx.strokeStyle=ctx.fillStyle=['#21506f','#00776e','#bc4d23'][i];ctx.lineWidth=2;ctx.beginPath();for(let [x,y] of ring)ctx.lineTo(30+560*(x-x0)/(x1-x0),312-270*(y-y0)/(y1-y0));ctx.stroke();ctx.fillText('d0'+(i+1)+' · '+plan.grids[i].dx/1000+' km',20+185*i,345)})};
+el('verify').onclick=async()=>el('scores').textContent=fmt(await api('verify',el('pairs').value));
+el('refresh').onclick=async()=>el('jobs').textContent=fmt(await api('jobs'));
+el('sample').onclick=async()=>{let id=++seq,rows=await api('point?'+new URLSearchParams({lat:el('lat').value,lon:el('lon').value,product:product.value}));if(id!==seq)return;
+let v=rows.map(r=>r.value),hi=Math.max(...v),lo=Math.min(...v);
+el('note').textContent=rows[0].km.toFixed(1)+' km from first cell · '+lo.toFixed(1)+' to '+hi.toFixed(1)+(product.value==='rain'?' mm':' °C');
+let points=v.map((n,i)=>[10+225*i/Math.max(1,v.length-1),103-88*(n-lo)/(hi-lo||1)].join(',')).join(' ');
+el('plot').innerHTML='<path stroke="#bacbd1" d="M10 10V105H235" fill="none"/><polyline fill="none" stroke="#00776e" stroke-width="3" points="'+points+'"/><text x="10" y="128" font-size="12">First frame</text><text x="174" y="128" font-size="12">Last frame</text>'};
+product.onchange=()=>{show();el('sample').click()};
+(async()=>{cap=await api('capabilities');slider.max=cap.times.length-1;el('banner').textContent=cap.synthetic?'Synthetic example':'Local NetCDF';el('doctor').textContent=fmt(cap.system);show();el('sample').click()})();
+</script></html>

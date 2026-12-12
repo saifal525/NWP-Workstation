@@ -1,0 +1,15 @@
+.venv/
+*.log
+*.egg-info/
+__pycache__/
+.pytest_cache/
+.env
+experiments/
+*.nc
+*.grib*
+dist/
+build/
+*.whl
+.local/
+*.part
+

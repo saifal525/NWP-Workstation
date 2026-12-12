@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the software version used in your research."
+title: NWP Workstation
+version: 0.1.0a1
+authors:
+  - family-names: AlDarmaki
+    given-names: Saif Obaid Saif
+license: Apache-2.0
+

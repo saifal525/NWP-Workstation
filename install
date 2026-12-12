@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+profile=${1:-viewer}
+case "$profile" in
+  viewer) package='.[viewer]' ;;
+  science) package='.[viewer,science]' ;;
+  wrf) package='.' ;;
+  agent) package='.[agent]' ;;
+  full) package='.[viewer,science,agent,test]' ;;
+  *) echo 'Choose viewer, science, wrf, agent or full'; exit 2 ;;
+esac
+if [ -e .venv ]; then echo 'Choose a clean directory or manually install in your environment.'; exit 1; fi
+python3 -m venv .venv
+.venv/bin/python -m pip install "$package"
+.venv/bin/nwp doctor
+echo 'Activate with . .venv/bin/activate'
+
