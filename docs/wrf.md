@@ -2,7 +2,13 @@
 
 This tutorial uses an external distributed-memory WRF-ARW 4.7.1 build and WPS 4.7.0, default static geography and GFS 0.25° pressure-level GRIB2. Consult the [WRF build guide](https://www2.mmm.ucar.edu/wrf/users/wrf_users_guide/build/html/compiling.html), [WPS documentation](https://www2.mmm.ucar.edu/wrf/users/wrf_users_guide/build/html/wps.html) and [WRF namelist reference](https://www2.mmm.ucar.edu/wrf/users/wrf_users_guide/build/html/namelist_variables.html). Install separately under their terms. Use the MPI launcher matching your compiler and model build. Run on a Linux filesystem. Windows drives cannot represent normal WRF history names with colons.
 
-## Prepare
+## Browser walkthrough
+
+Follow [forecast setup](install.md). Enter 38.5, -98, spacing 27, 9 km, 61 by 61 points, 40 levels, four ranks and six hours. Pick a currently available GFS cycle. Use the example date only with matching cached files. Validate, inspect the map and namelists, then review inputs. The cap for a partially cached cycle conservatively covers all files. Start once. If a file fails cycle, lead or GRIB checks, inspect the cache before retrying. A valid header alone cannot establish that every required field is present.
+
+Track the stage in Jobs. Confirm seven hourly frames on each grid, then compare rain at the same valid time. Different cycles will produce different results. If a run fails, use Diagnose and inspect the experiment logs. Experiment IDs, recipe and input manifests are local. The app supports one running solver per experiment root. The GFS workflow requires outer spacing of at least 9 km.
+
+## Command-line preparation
 
 Set WRF_ROOT to the directory containing main/wrf.exe and run/, WPS_ROOT to the directory containing geogrid.exe and its tables, WPS_GEOG to your static data directory. Export these shell variables before starting. Run from a clean workspace in the activated environment.
 

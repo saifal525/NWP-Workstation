@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.0a1 · browser forecast execution
+
+- Added desktop setup for external Linux solver installations, GFS review, capped downloads, job monitoring, cancellation and per-domain viewing.
+- Added local model drafts, a Windows loopback option under WSL, four run-management tools and preauthorized GFS retrieval for MCP.
+- Kept the viewer, CLI, offline practice data and existing approved-input route.
+
 ## 0.2.0a1 · interactive forecast products
 
 - Added local 2D maps, synchronized pressure panels, point probes, timeline playback, contour controls and PNG exports.

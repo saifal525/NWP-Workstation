@@ -223,12 +223,20 @@ def dispatch(a):
             if a.product not in SPECS:
                 raise ValueError("Unknown map")
             url += "?product=" + a.product
-        print("Viewer", url, flush=True)
+        import secrets
+
+        desktop = os.environ.pop("NWP_DESKTOP_KEY", None)
+        session = desktop or secrets.token_urlsafe()
+        if not desktop:
+            url += "#session=" + session
+            print("Private viewer link", url, flush=True)
         if a.open:
             import threading, webbrowser
 
             threading.Timer(1.5, webbrowser.open, args=[url]).start()
-        return uvicorn.run(create(a.data, a.domain), host="127.0.0.1", port=a.port)
+        return uvicorn.run(
+            create(a.data, a.domain, session), host="127.0.0.1", port=a.port
+        )
     frames = view.timeline(a.data, a.domain)
     if c in ("products", "probe", "chart"):
         from . import products, charts

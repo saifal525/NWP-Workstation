@@ -196,6 +196,53 @@ if importlib.util.find_spec("netCDF4") and importlib.util.find_spec("matplotlib"
         return column(frames[index], lat, lon)
 
 
+@server.tool()
+def nwp_workspace_plan(config: Config) -> dict:
+    """Inspect WRF runtime readiness, disk and memory estimates in MiB and local GFS coverage. No download."""
+    from . import forecast
+
+    r = Recipe(**config.model_dump())
+    plan = r.plan()
+    try:
+        forecast.wrf.preflight(r, jobs.root())
+        issue = None
+    except (ValueError, OSError) as exc:
+        issue = str(exc)
+    return dict(estimates=plan["estimates"], inputs=forecast.inventory(r), issue=issue)
+
+
+@server.tool()
+def nwp_open_run(job_id: str) -> dict:
+    """List completed WRF history files and viewer links per domain, relative to the running workstation."""
+    from .forecast import outputs
+
+    return outputs(job_id)
+
+
+@server.tool()
+def nwp_run_metadata(job_id: str) -> dict:
+    """Return the saved forecast recipe, UTC settings, run state and stage for a local experiment ID."""
+    import json
+
+    return dict(
+        recipe=json.loads((jobs.folder(job_id) / "recipe.json").read_text()),
+        state=jobs.status(job_id),
+    )
+
+
+@server.tool()
+def nwp_run_advice(job_id: str) -> dict:
+    """Summarize the current WPS or WRF stage, failure hints or completed domain links."""
+    state = jobs.status(job_id)
+    if state["status"] == "complete":
+        from .forecast import outputs
+
+        return outputs(job_id)
+    if state["status"] == "failed":
+        return workflows.diagnose(job_id)
+    return state
+
+
 if automation.enabled():
 
     @server.tool()

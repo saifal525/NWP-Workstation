@@ -6,7 +6,9 @@ import json
 from . import products as p, charts
 
 
-def register(app, frames):
+def register(app, select_frames):
+    from fastapi import Depends
+
     @app.get("/viewer.js")
     def script():
         return Response(
@@ -15,13 +17,19 @@ def register(app, frames):
         )
 
     @app.get("/products")
-    def catalog(index: int = 0):
+    def catalog(index: int = 0, frames=Depends(select_frames)):
         if not 0 <= index < len(frames):
             raise ValueError("Invalid frame")
         return p.catalog(frames[index])
 
     @app.get("/plan.png")
-    def plan(product: str, index: int = 0, wind: bool = True, contours: bool = True):
+    def plan(
+        product: str,
+        index: int = 0,
+        wind: bool = True,
+        contours: bool = True,
+        frames=Depends(select_frames),
+    ):
         png, geometry = p.render(frames, index, product, wind, contours)
         return Response(
             png, media_type="image/png", headers={"X-Grid": json.dumps(geometry)}
@@ -35,6 +43,7 @@ def register(app, frames):
         y: int | None = None,
         lat: float | None = None,
         lon: float | None = None,
+        frames=Depends(select_frames),
     ):
         return p.probe(frames, index, product, lat, lon, x, y)
 
@@ -49,6 +58,7 @@ def register(app, frames):
         parcel: str = "surface",
         temperature: float | None = None,
         dewpoint: float | None = None,
+        frames=Depends(select_frames),
     ):
         if not 0 <= index < len(frames):
             raise ValueError("Invalid frame")

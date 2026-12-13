@@ -50,6 +50,10 @@ def test_mcp(monkeypatch):
         ) as c:
             tools = await c.list_tools()
             assert {t.name for t in tools.tools} == {
+                "nwp_workspace_plan",
+                "nwp_run_advice",
+                "nwp_run_metadata",
+                "nwp_open_run",
                 "list_weather_products",
                 "inspect_forecast_location",
                 "generate_point_chart",

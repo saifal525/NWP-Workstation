@@ -5,6 +5,10 @@ from urllib.parse import urlsplit
 from .assistant import NoRedirect
 
 ALLOWED = {
+    "nwp_workspace_plan",
+    "nwp_open_run",
+    "nwp_run_metadata",
+    "nwp_run_advice",
     "plan_wrf",
     "fit_domain",
     "domain_outline",

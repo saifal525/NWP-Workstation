@@ -1,5 +1,13 @@
 # What has been exercised
 
+## Browser and MCP release checks
+
+On 13 December 2026, the browser launched two six-hour 27 → 9 km, four-rank experiments under Ubuntu 24.04 on WSL2. One reused cached GFS from 4 December 12 UTC. The other checked NOAA availability and downloaded f000 and f006 for 13 December 00 UTC within a 966 MiB cap. Both completed geogrid, ungrib, metgrid, real and wrf, with seven hourly files per domain. The first run automatically opened d01 and we selected d02 from Jobs. We used an isolated experiment root. No LLM was involved in these numerical runs.
+
+A separate MCP client used one exact approval to launch the 27 km example with cached forcing. A repeated submission was rejected. Status polling reached completion. The client retrieved domain links, generated a Basic Plan PNG, inspected a point and requested a report. The [local model checks](local-models.md) tested drafting and planning separately from execution. These checks establish workflow operation for the tested cases. They do not measure forecast skill.
+
+## Earlier solver checks
+
 Ubuntu 24.04 under WSL2, 32 logical processors available, about 45 GiB of Linux memory. Cases used WPS 4.7.0 and WRF-ARW 4.7.1 with default static geography, GFS 0.25° f000 and f006, 2026-12-04 12 UTC, centered at 38.5°N 98°W. All cases used 40 vertical levels. Measurements include input checks and model stages and depend on machine and filesystem.
 
 |Spacing in km|Staggered grid points per domain|MPI ranks|Hours|History files|Elapsed seconds|

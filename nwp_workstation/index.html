@@ -28,16 +28,22 @@ main{max-width:1600px;padding:0 3% 30px}.grid{grid-template-columns:190px minmax
 #pin{position:absolute;width:16px;height:16px;background:#fbbd37;box-shadow:0 0 0 2px #122c40;border-radius:50%;border:2px solid white;transform:translate(-50%,-50%);pointer-events:none}
 #reading{font:13px/1.6 system-ui;color:#25536a}#hint{margin:6px 0}
 #slab.busy img{opacity:.42}#slab.busy #save{pointer-events:none}
+#jobs article{margin-top:12px;border-left:5px solid #06756d;overflow-wrap:anywhere}#jobs button,#actions button,#startRun{margin:4px 6px 4px 0}
+#runInfo:not(:empty){max-width:820px;padding:12px 16px;color:#14374c;background:#e5f4f2;border-left:4px solid #087a72}
+#cycleState{font-weight:600;color:#09645e}#aiBox input[type=checkbox]{width:auto}
 </style>
 <header><svg width="42" height="32" viewBox="0 0 42 32" fill="none" stroke="#66dac9" stroke-width="2.5"><path d="M1 10Q9 1 21 7T41 5M1 18Q9 9 21 15T41 13M1 26Q9 17 21 23T41 21"/></svg><b>NWP Workstation</b><small>LOCAL SESSION</small></header>
-<main><nav><button class="on">Forecast viewer</button><button>Domain planner</button><button>Verification</button><button>Jobs</button><button>Diagnostics</button></nav>
+<main><nav><button class="on">Forecast viewer</button><button>Run forecast</button><button>Verification</button><button>Jobs</button><button>Diagnostics</button></nav>
 <p role="alert" id="error"></p>
 <section><div class="grid"><aside id="rail"></aside><article id="slab"><div class="bar"><h1 id="heading">2 m temperature</h1><small id="banner">Loading</small></div>
 <div class="bar" id="tools"><label><input type="checkbox" id="windLayer" checked> Barbs · kt</label><label><input type="checkbox" id="contours" checked> Contours</label><button id="reset">Reset view</button><button id="play">▶ Play</button></div><div id="matrix" hidden></div><div id="viewport"><img id="map" alt="Forecast map with geographic coordinates and colour scale"><span id="pin" hidden></span></div><div class="bar" id="timeline"><button id="prev" aria-label="Previous hour">‹</button><input id="slider" aria-label="Forecast frame" type="range" min="0" value="0"><button id="next" aria-label="Next hour">›</button><a id="save" download="map.png">Save PNG</a></div><p id="hint">Hover for values · click to pin · scroll to zoom · drag to pan · double-click for a profile</p></article>
 <aside><h2>Forecast time</h2><b id="stamp"></b><hr><label>Product<select id="product"><option value="temperature">2 m temperature · °C</option><option value="rain">Total precipitation · mm</option></select></label>
 <div id="readout"></div><hr><h2>Point products</h2><div class="bar"><label>Latitude °N<input id="lat" type="number" value="38.5" step=".1"></label><label>Longitude °E<input id="lon" type="number" value="-98" step=".1"></label></div><button id="sample" class="go">Extract nearest cell</button><button id="favorite">☆ Save point</button><select aria-label="Saved points" id="places"><option>Saved points</option></select><div id="chartOptions"></div><details hidden id="profiles"><summary>Vertical diagnostics</summary><p>Use the point above as the origin. A section also needs an endpoint.</p><label>End latitude °N<input id="endLat" value="39" type="number" step="any"></label><label>End longitude °E<input id="endLon" value="-97" type="number" step="any"></label><div id="vertical"></div></details><p id="note"></p><svg id="plot" viewBox="0 0 250 135"></svg></aside></div></section>
-<div id="tip" hidden></div><dialog id="chart"><div class="bar"><button onclick="this.closest('dialog').close()">Close</button><a download="point.png" id="saveChart">Save PNG</a></div><img id="chartImage" alt="Point chart"></dialog><section hidden><article><h1>Domain planner</h1><p>Automatic projection · metres · UTC. All grids share dimensions. Inner spacings require a 3:1 ratio.</p>
-<details id="aiBox" hidden><summary>Draft with a local model</summary><p>Only the text below goes to the configured local model. Review the proposal before using it.</p><textarea id="modelText" aria-label="Request">Plan 6 hours from 2026-12-04T12Z at 38.5 N, 98 W with spacing 27000 and 9000 metres.</textarea><button id="ask">Draft recipe</button></details>
+<div id="tip" hidden></div><dialog id="chart"><div class="bar"><button onclick="this.closest('dialog').close()">Close</button><a download="point.png" id="saveChart">Save PNG</a></div><img id="chartImage" alt="Point chart"></dialog><section hidden><article><h1>Run a WRF forecast</h1><p id="setupInfo"></p>
+<button id="latest">Find latest GFS</button> <small id="cycleState">Checks NOAA online. The prefilled cycle is a historical example.</small><p>Grid spacing in km · UTC start time · example grid over the central US. All grids share dimensions. Inner spacings require a 3:1 ratio.</p>
+<details id="aiBox"><summary>Draft with a local model</summary><p>Only the text below goes to the configured local model. Review the proposal before using it.</p><label>Loopback port <input id="modelPort" type="number" min="1024" max="65535" placeholder="1234"></label>
+<label>Model ID <input id="modelName" placeholder="Your local model"></label>
+<label id="hostChoice" hidden><input type="checkbox" id="winModel"> Model runs on the Windows host</label><p>Use a Chat Completions server with JSON schema support on the same Linux or Windows host as the app. Leave blank to use existing server settings.</p><textarea id="modelText" aria-label="Request">Plan 6 hours from 2026-12-04T12Z at 38.5 N, 98 W with spacing 27000 and 9000 metres.</textarea><button id="ask">Draft recipe</button></details>
 <div class="fields">
 <label>UTC start<input id="start" value="2026-12-04T12Z"></label><label>Latitude °N<input id="centerLat" type="number" step="any" value="38.5"></label><label>Longitude °E<input id="centerLon" type="number" step="any" value="-98"></label>
 <label>Spacing, km<input id="resolution" value="27, 9"></label>
@@ -55,25 +61,33 @@ main{max-width:1600px;padding:0 3% 30px}.grid{grid-template-columns:190px minmax
  "start": "2026-12-04T12Z", "lat": 38.5, "lon": -98,
  "spacing": [27000, 9000], "nx": 61, "ny": 61,
  "hours": 6, "ranks": 4
-}</textarea></details><div id="actions"><button class="go" id="plan">Validate and estimate</button><button id="download" disabled>Save recipe</button><button id="configure" disabled>Review namelists</button><button id="launch" disabled hidden>Run approved WRF</button></div><div id="status"></div><div id="summary"></div><div><canvas width="620" height="360" style="max-width:100%" hidden id="domain"></canvas><p>Natural Earth · generalized boundaries at 1:110m. Approximate geographic view.</p></div><details><summary>Full calculation</summary><pre id="planned"></pre></details><pre id="nml"></pre></article></section>
+}</textarea></details><div id="actions"><button class="go" id="plan">Validate and estimate</button><button id="download" disabled>Save recipe</button><button id="configure" disabled>Review namelists</button><button id="launch" disabled hidden>Run approved WRF</button><button class="go" id="reviewRun" disabled>Review inputs &amp; run</button></div>
+<p id="runInfo" role="status"></p><button id="startRun" class="go" hidden>Start forecast</button><div id="status"></div><div id="summary"></div><div><canvas width="620" height="360" style="max-width:100%" hidden id="domain"></canvas><p>Natural Earth · generalized boundaries at 1:110m. Approximate geographic view.</p></div><details><summary>Full calculation</summary><pre id="planned"></pre></details><pre id="nml"></pre></article></section>
 <section hidden><article><h1>Precipitation verification</h1><p>Match sites and accumulation windows first. Enter totals and threshold in millimetres.</p><textarea id="pairs" aria-label="Paired totals">{"forecast":[0,2,4,0],"observed":[0,0,3,1],"threshold":1}</textarea><button id="verify" class="go">Calculate scores</button><pre id="scores"></pre></article></section>
-<section hidden><article><h1>Local experiments</h1><button id="refresh">Refresh</button><pre id="jobs"></pre></article></section>
+<section hidden><article><h1>Local experiments</h1><button id="refresh">Refresh</button><div id="jobs" aria-live="polite"></div></article></section>
 <section hidden><article><h1>System diagnostics</h1><pre id="doctor"></pre></article></section></main>
 <script src="/viewer.js"></script><script>
 const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll('nav button')],sections=document.querySelectorAll('section');
 buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(x=>x.classList.toggle('on',x===b));sections.forEach((s,j)=>s.hidden=i!==j);el('error').textContent='';if(i===3)el('refresh').click()});
 const fmt=x=>JSON.stringify(x,null,2);
-async function api(path,body){el('error').textContent='';let r=await fetch('/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body}:{}),data=await r.json();if(!r.ok)throw Error(fmt(data.detail));return data}
+function scoped(path){
+  let params=new URLSearchParams(location.search),url=new URL(path,location.origin);
+  if(params.has('run')){url.searchParams.set('run',params.get('run'));url.searchParams.set('domain',params.get('domain')||1)}
+  return url
+}
+const auth=location.hash.match(/^#(session|forecast)=([A-Za-z0-9_-]+)$/);
+if(auth){sessionStorage.setItem('launchKey',auth[2]);history.replaceState(null,'',location.pathname+location.search+(auth[1]==='forecast'?'#forecast':''))}
+async function api(path,body){el('error').textContent='';let r=await fetch(scoped('/'+path),body?{method:'POST',headers:{'Content-Type':'application/json','X-NWP-Session':sessionStorage.getItem('launchKey')||''},body}:{}),data=await r.json();if(!r.ok)throw Error(fmt(data.detail));return data}
 window.onunhandledrejection=e=>el('error').textContent=e.reason.message;
 let cap,seq=0;const slider=el('slider'),product=el('product');
 const keys=['hours','nx','ny','ranks','levels','projection','cu','microphysics','start'],values=()=>JSON.parse(el('config').value);
-function invalidate(){for(let k of ['launch','configure','download'])el(k).disabled=true;el('domain').hidden=true;for(let k of ['status','summary','planned','nml'])el(k).textContent=''}
+function invalidate(){el('cycleState').textContent='Check NOAA online or use a cached UTC cycle.';el('reviewRun').disabled=true;el('startRun').hidden=true;el('runInfo').textContent='';ticket=null;for(let k of ['launch','configure','download'])el(k).disabled=true;el('domain').hidden=true;for(let k of ['status','summary','planned','nml'])el(k).textContent=''}
 function fill(r){for(let k of keys)if(r[k]!=null)el(k).value=r[k];el('centerLat').value=r.lat;el('centerLon').value=r.lon;el('resolution').value=r.spacing.map(n=>n/1000).join(', ')}
 function manual(){invalidate();let r=values();for(let k of keys)r[k]=['start','projection'].includes(k)?el(k).value:+el(k).value;r.lat=el('centerLat').valueAsNumber;r.lon=el('centerLon').valueAsNumber;r.spacing=el('resolution').value.split(',').map(x=>Number(x)*1000);el('config').value=fmt(r)}
 document.querySelectorAll('.fields input,.fields select').forEach(x=>x.oninput=manual);
 el('config').oninput=invalidate;
 el('fit').onclick=async()=>{invalidate();let q=new URLSearchParams();for(let k of ['west','south','east','north'])q.set(k,el(k).value);let p=await api('bounds?'+q,el('config').value);fill(p.recipe);el('config').value=fmt(p.recipe);el('plan').click()};
-el('ask').onclick=async()=>{invalidate();el('ask').disabled=true;try{let r=await api('suggest',fmt({question:el('modelText').value}));el('config').value=fmt(r.recipe);fill(r.recipe);el('status').textContent='Model proposal loaded. Review all settings.'}finally{el('ask').disabled=false}};
+el('ask').onclick=async()=>{invalidate();el('ask').disabled=true;try{let r=await api('suggest',fmt({question:el('modelText').value,windows:el('winModel').checked,port:+el('modelPort').value||null,model:el('modelName').value}));el('config').value=fmt(r.recipe);fill(r.recipe);el('status').textContent='Model proposal loaded. Review all settings.'}catch(e){el('status').textContent=e.message}finally{el('ask').disabled=false}};
 el('download').onclick=()=>{let link=document.createElement('a');link.href=URL.createObjectURL(new Blob([el('config').value],{type:'application/json'}));link.download='recipe.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)};
 el('configure').onclick=async()=>{let n=await api('configure',el('config').value);el('nml').textContent=Object.entries(n).map(([k,v])=>k+'\\n'+v).join('\\n')};
 el('launch').onclick=async()=>{if(!confirm('Spend your one-time approval to launch this experiment?'))return;el('launch').disabled=true;let result=await api('jobs',el('config').value);el('status').textContent='Queued '+result.id+' · Track progress under Jobs'};
@@ -81,7 +95,7 @@ el('plan').onclick=async()=>{invalidate();
 let c=el('domain'),ctx=c.getContext('2d'),v=el('config').value;c.hidden=true;el('planned').textContent='';
 let plan=await api('plan',v);if(v!==el('config').value)return;fill(plan.recipe);el('planned').textContent=fmt(plan);
 el('summary').textContent=plan.projection+' · '+plan.grids.map(g=>g.dx/1000+' km').join(' → ')+' · approximate RAM '+plan.estimates.ram_mib+' MiB · inputs '+plan.estimates.input_mib+' MiB · scratch '+plan.estimates.scratch_mib+' MiB';
-for(let k of ['launch','configure','download'])el(k).disabled=false;
+for(let k of ['launch','configure','download','reviewRun'])el(k).disabled=false;
 let rings=(await api('domain',v)).features.map(f=>f.geometry.coordinates[0]),xs=rings[0].map(p=>p[0]),ys=rings[0].map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs),y1=Math.max(...ys);
 c.hidden=false;ctx.fillStyle='#edf3f6';ctx.fillRect(0,0,620,360);ctx.font='14px system-ui';
 ctx.fillStyle='#234257';ctx.fillText('Approximate outlines · longitude '+x0.toFixed(2)+' to '+x1.toFixed(2)+' °E · latitude '+y0.toFixed(2)+' to '+y1.toFixed(2)+' °N',12,22);
@@ -94,8 +108,73 @@ for(let y=Math.ceil((b-148/scale)/step)*step;y<b+148/scale;y+=step){ctx.beginPat
 for(let [key,lines] of Object.entries(coast)){ctx.strokeStyle=key==='coastline'?'#65899d':'#93a9b1';ctx.beginPath();for(let line of lines){let prev=null;for(let [x,y] of line){x+=360*Math.round((a-x)/360);if(prev===null||Math.abs(x-prev)>180)ctx.moveTo(px(x),py(y));else ctx.lineTo(px(x),py(y));prev=x}}ctx.stroke()}ctx.restore();
 rings.forEach((ring,i)=>{ctx.strokeStyle=ctx.fillStyle=['#21506f','#00776e','#bc4d23'][i];ctx.lineWidth=2;ctx.beginPath();for(let [x,y] of ring)ctx.lineTo(px(x),py(y));ctx.stroke();ctx.fillText('d0'+(i+1)+' · '+plan.grids[i].dx/1000+' km',20+185*i,345)})};
 el('verify').onclick=async()=>el('scores').textContent=fmt(await api('verify',el('pairs').value));
-el('refresh').onclick=async()=>el('jobs').textContent=fmt(await api('jobs'));
+
+let ticket=null, jobTimer,tracked;
+const info=el('runInfo');
+el('latest').onclick=async()=>{
+  invalidate();const v=el('config').value;
+  const note=el('cycleState');note.textContent='Looking for a complete NOAA cycle…';el('latest').disabled=true;
+  try{
+    const check=await api('forecast/latest',v);
+    if(v!==el('config').value)return;
+    if(check.state!=='listed')throw Error('No complete cycle found.');
+    const r=values();r.start=check.cycle;fill(r);el('config').value=fmt(r);
+    note.textContent='Cycle '+r.start+' loaded. Validate your grid next.';
+  }catch(e){note.textContent=e.message}finally{el('latest').disabled=false}
+};
+el('reviewRun').onclick=async()=>{
+  const v=el('config').value;el('reviewRun').disabled=true;
+  el('startRun').hidden=true;info.textContent='Checking WRF, WPS, resources and GFS inputs…';
+  try{
+    const p=await api('forecast/review',v);
+    if(v!==el('config').value)return;
+    ticket=p.ticket;
+    info.textContent=p.cycle+' · '+p.recipe.hours+' hours · '+p.recipe.ranks+' MPI ranks · '+
+      (p.budget_mib?'Download '+p.missing.length+' NOAA files, up to '+p.budget_mib+' MiB':'Using validated local GFS inputs')+
+      '. Start runs WPS, real and WRF locally. Review expires in ten minutes.';
+    el('startRun').hidden=false;el('startRun').scrollIntoView({block:'nearest'});
+  }catch(e){info.textContent=e.message}
+  finally{if(v===el('config').value)el('reviewRun').disabled=false}
+};
+el('startRun').onclick=async()=>{
+  el('startRun').hidden=true;
+  try{
+    const job=await api('forecast/start',fmt({ticket}));tracked=job.id;
+    info.textContent='Submitted '+job.id;buttons[3].click();
+  }catch(e){info.textContent=e.message}
+};
+async function refreshJobs(){
+  clearTimeout(jobTimer);
+  const rows=await api('jobs'), box=document.createDocumentFragment();
+  let busy=false;
+  for(const j of rows){
+    const row=document.createElement('article');
+    const add=(tag,text)=>{let e=document.createElement(tag);e.textContent=text;row.append(e);return e};
+    add('strong',[j.status.toUpperCase(),j.stage,j.file,j.received_mib!=null?j.received_mib+' MiB':''].filter(Boolean).join(' · '));
+    add('p',[j.id,j.started?new Date(j.started*1000).toISOString():'',j.error].filter(Boolean).join(' · '));
+    if(j.completed?.length)add('p','Finished · '+j.completed.join(' → '));
+    if(['running','queued'].includes(j.status)){
+      busy=true;
+      add('button','Cancel run').onclick=async()=>{if(confirm('Cancel this forecast?'))await api('jobs/'+j.id+'/cancel','{}')};
+    }
+    if(j.status==='failed')add('button','Diagnose').onclick=async()=>add('pre',fmt(await api('jobs/'+j.id+'/diagnose')));
+    if(j.status==='complete'){
+      const domains=[...new Set(j.outputs.map(f=>f.match(/^wrfout_d0([123])_/ )?.[1]).filter(Boolean))];
+      for(const d of domains){
+        const url='/?run='+j.id+'&domain='+d;
+        add('button','Open d0'+d).onclick=()=>location.assign(url);
+        if(j.id===tracked&&d==='1'){tracked=null;location.assign(url);return}
+      }
+    }
+    box.append(row);
+  }
+  if(!rows.length)box.textContent='No forecasts yet. Choose Run forecast to begin.';
+  el('jobs').replaceChildren(box);
+  if(busy&&!sections[3].hidden)jobTimer=setTimeout(refreshJobs,2500)
+}
+el('refresh').onclick=refreshJobs;
+
 (async()=>{cap=await api('capabilities');el('profiles').hidden=!cap.vertical.length;
-for(let mode of cap.vertical){if(mode==='time-height'&&cap.times.length<2)continue;let b=document.createElement('button');b.textContent=mode;b.onclick=()=>window.open('/vertical?'+new URLSearchParams({lat:el('lat').value,lon:el('lon').value,end_lat:el('endLat').value,end_lon:el('endLon').value,index:slider.value,mode}),'_blank','noopener');el('vertical').append(b)}
-el('aiBox').hidden=!cap.local_ai;el('launch').hidden=!cap.approved;await startAtlas()})();
+for(let mode of cap.vertical){if(mode==='time-height'&&cap.times.length<2)continue;let b=document.createElement('button');b.textContent=mode;b.onclick=()=>window.open(scoped('/vertical?'+new URLSearchParams({lat:el('lat').value,lon:el('lon').value,end_lat:el('endLat').value,end_lon:el('endLon').value,index:slider.value,mode})),'_blank','noopener');el('vertical').append(b)}
+el('hostChoice').hidden=!cap.system.wsl;el('setupInfo').textContent=cap.system.os==='Linux'?'Step 1 · Select a cycle and check your grid. Step 2 · Review inputs and run.':'Planning and viewing on this computer. For WRF on Windows, open Forecast.cmd in the project folder to use Ubuntu under WSL2.';el('launch').hidden=!cap.approved;if(location.hash==='#forecast')buttons[1].click();await startAtlas();const params=new URLSearchParams(location.search);if(params.has('run'))document.querySelector('header small').textContent='WRF · '+params.get('run').slice(0,8)+' · d0'+params.get('domain')})();
 </script></html>

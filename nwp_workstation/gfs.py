@@ -55,7 +55,7 @@ def check(path, r, lead):
     raise ValueError("No supported instantaneous field")
 
 
-def fetch(r, root, budget_mib):
+def fetch(r, root, budget_mib, progress=None):
     urls = sources(r)
     cap = int(os.environ.get("NWP_DOWNLOAD_MIB", "2200"))
     if not 1 <= budget_mib <= cap:
@@ -66,6 +66,8 @@ def fetch(r, root, budget_mib):
     if shutil.disk_usage(folder).free < remaining + 2**30:
         raise ValueError("Insufficient storage")
     for i, (name, url) in enumerate(urls.items()):
+        if progress:
+            progress(name, budget_mib * 2**20 - remaining)
         dest = folder / name
         if dest.exists():
             check(dest, r, i * r.interval)
@@ -86,6 +88,8 @@ def fetch(r, root, budget_mib):
                             if remaining < 0:
                                 raise ValueError("Download budget exceeded")
                             stream.write(block)
+                            if progress:
+                                progress(name, budget_mib * 2**20 - remaining)
                     if partial.stat().st_size != size:
                         raise ValueError("Truncated response")
                     check(partial, r, i * r.interval)
@@ -94,6 +98,8 @@ def fetch(r, root, budget_mib):
                     else:
                         os.link(partial, dest)
                     break
+                except InterruptedError:
+                    raise
                 except OSError:
                     if attempt == 2:
                         raise

@@ -2,6 +2,14 @@
 
 A local model can turn a request into a recipe or choose a scientific tool. WRF still integrates the equations. The model does not generate weather fields. Every operation below also has a manual route. Read the [installation guide](install.md) first. Activate your environment before running nwp.
 
+## Browser setup and test results
+
+In **Run forecast → Draft with a local model**, enter the port of your own [Chat Completions server with structured output](https://lmstudio.ai/docs/developer/openai-compat/structured-output), for example 1234, and its exact loaded ID. Check the Windows host option when using a Windows model from WSL. A custom port always addresses 127.0.0.1 and receives no saved API key. Leave the fields blank for an existing local environment configuration. Only use trusted endpoints. The server receives the request text and schema, including coordinates you type.
+
+We ran both local Q5_K_M models separately with 8192-token contexts in LM Studio. For the example in the UI, both qwen4-35b-a3b and qwen3.8-27b returned the requested six-hour cycle, center and 27000/9000 metre grid. Both also selected plan_wrf through the local MCP router on an explicit planning request. These are individual functional checks. Earlier unconstrained Qwen 4 responses included a missing UTC suffix and malformed settings. Invalid proposals were rejected. Review even valid drafts. Model reliability, autonomous forecasting and performance on other hardware are unmeasured.
+
+Select **Draft recipe**, check the values and choose **Validate and estimate → Review inputs & run → Start forecast**. For manual operation skip the draft step entirely.
+
 ## 1. Choose your connection
 
 Start your own Chat Completions server. Use a model that can follow JSON instructions. Structured tool calling is necessary only for the local tool router. No weights ship with this project.
@@ -9,7 +17,7 @@ Start your own Chat Completions server. Use a model that can follow JSON instruc
 |Server or interface|How to connect|Evidence|
 |---|---|---|
 |Loopback Chat Completions|Set the local /v1 URL and exact served ID|A live server returned a correct two-grid proposal and selected the precipitation tool with correct arrays|
-|[LM Studio](https://lmstudio.ai/docs/developer/openai-compat)|Open the local server panel. Copy its base URL and model ID.|Interface documented. Separate installations untested.|
+|[LM Studio](https://lmstudio.ai/docs/developer/openai-compat)|Open the local server panel. Copy its base URL and model ID.|Local Windows server tested from the WSL browser application.|
 |[vLLM](https://docs.vllm.ai/en/latest/serving/openai_compatible_server/)|Use the served model name and enable tool calling only if supported by its template.|Untested here|
 |[llama.cpp](https://github.com/ggml-org/llama.cpp/tree/master/tools/server) and [Ollama](https://docs.ollama.com/openai)|Check the installed server's Chat Completions support and tool format.|Untested here|
 
@@ -38,7 +46,7 @@ nwp local 'Verify rainfall arrays forecast [0,2,4,0] and observed [0,0,3,1] in m
 nwp verify examples/rain.json
 ```
 
-Both should report an RMSE near 1.225 mm and one hit, one miss and one false alarm. Compare the echoed arguments. The router sends the question and six local tool definitions to the model, accepts exactly one allowlisted call and invokes the tool over stdio. It prints the computed answer directly. No data files, job lists, network actions or solver tools are available to this router. If your model cannot select tools, try the JSON interface.
+Both should report an RMSE near 1.225 mm and one hit, one miss and one false alarm. Compare the echoed arguments. The router sends the question and ten local tool definitions to the model, accepts exactly one allowlisted call and invokes the tool over stdio. It prints the computed answer directly. It can read local job metadata by ID and check cache coverage. It cannot launch a solver or fetch forcing. If your model cannot select tools, try the JSON interface.
 
 ## 3. Create and review an experiment
 
@@ -49,7 +57,7 @@ nwp plan examples/nests.json
 
 The first command requests the five essential fields and fills other settings with defaults. The example JSON has a different rank count. Confirm the sign of longitude, valid times, physics, processor count and spatial coverage. If your model writes prose, omits a field or alters a date, reject the proposal. A useful starting context window is 8k tokens for short tool calls. This is a heuristic. Longer schemas and histories need more room.
 
-For a graphical review, launch `nwp start` and open **Domain planner → Draft with a local model**. Inspect **Advanced recipe**, validate the domain, review the namelists and save the recipe. You can instead fill out the form with no model configured.
+For a graphical review, launch `nwp start` and open **Run forecast → Draft with a local model**. Inspect **Advanced recipe**, validate the domain, review the namelists and save the recipe. You can instead fill out the form with no model configured.
 
 ## 4. Run with a human decision
 

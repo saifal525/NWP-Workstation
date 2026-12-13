@@ -161,23 +161,20 @@ def digest(f):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def run(r, inputs, base, key=None):
+def preflight(r, base):
     from .core import load_installations
 
     load_installations()
-    plan = r.plan()
     if sys.platform != "linux":
-        raise ValueError("Run inside Linux or WSL2")
-    roots = [
-        Path(os.environ[k]).resolve(strict=True)
-        for k in ["WRF_ROOT", "WPS_ROOT", "WPS_GEOG"]
-    ]
-    wrf, wps, geo = roots
-    files = [(inputs / x).resolve(strict=True) for x in plan["files"]]
-    from .gfs import check
-
-    for i, f in enumerate(files):
-        check(f, r, i * r.interval)
+        raise ValueError("Use the Linux or Windows WSL forecast launcher.")
+    if not shutil.which("mpirun"):
+        raise ValueError("Install MPI with mpirun.")
+    if any(not os.environ.get(k) for k in ("WRF_ROOT", "WPS_ROOT", "WPS_GEOG")):
+        raise ValueError("Select WRF, WPS and geography in forecast setup.")
+    wrf, wps, geo = [Path(os.environ[k]) for k in ("WRF_ROOT", "WPS_ROOT", "WPS_GEOG")]
+    if not (wps / "ungrib/Variable_Tables/Vtable.GFS").is_file():
+        raise ValueError("Missing WPS GFS variable table")
+    plan = r.plan()
     limits = plan["estimates"]
     ram = (
         int(
@@ -208,12 +205,40 @@ def run(r, inputs, base, key=None):
         )
         for k in names
     }
-    base.mkdir(parents=True, exist_ok=True)
+    while not base.exists():
+        base = base.parent
     if (
         shutil.disk_usage(base).free / 2**20
         < limits["scratch_mib"] + limits["history_mib"] + 2048
     ):
         raise ValueError("Insufficient disk")
+
+    if not all(p.is_file() and os.access(p, os.X_OK) for p in programs.values()):
+        raise ValueError("Check solver executable permissions")
+    return programs
+
+
+def run(r, inputs, base, key=None):
+    from .core import load_installations
+
+    load_installations()
+    plan = r.plan()
+    if sys.platform != "linux":
+        raise ValueError("Run inside Linux or WSL2")
+    roots = [
+        Path(os.environ[k]).resolve(strict=True)
+        for k in ["WRF_ROOT", "WPS_ROOT", "WPS_GEOG"]
+    ]
+    wrf, wps, geo = roots
+    files = [(inputs / x).resolve(strict=True) for x in plan["files"]]
+    from .gfs import check
+
+    for i, f in enumerate(files):
+        check(f, r, i * r.interval)
+    programs = preflight(r, base)
+    limits = plan["estimates"]
+    names = list(programs)
+    base.mkdir(parents=True, exist_ok=True)
     if key is not None and (
         len(key) != 32 or any(c not in "0123456789abcdef" for c in key)
     ):

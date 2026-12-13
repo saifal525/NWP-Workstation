@@ -4,15 +4,34 @@
 
 [Saif Obaid Saif AlDarmaki](https://github.com/saifal525) · Research alpha · [First run](docs/install.md) · [WRF tutorial](docs/wrf.md) · [Local models](docs/local-models.md) · [Validation](docs/validation.md)
 
-[Download v0.2.0-alpha.1](https://github.com/saifal525/NWP-Workstation/releases/tag/v0.2.0-alpha.1) · [Watch the quick start](https://github.com/saifal525/NWP-Workstation/releases/download/v0.2.0-alpha.1/Quickstart.mp4) · [See a real WRF case](https://github.com/saifal525/NWP-Workstation/releases/download/v0.2.0-alpha.1/Overview.mp4)
+[Download v0.3.0-alpha.1](https://github.com/saifal525/NWP-Workstation/releases/tag/v0.3.0-alpha.1) · [Watch the quick start](https://github.com/saifal525/NWP-Workstation/releases/download/v0.2.0-alpha.1/Quickstart.mp4) · [See a real WRF case](https://github.com/saifal525/NWP-Workstation/releases/download/v0.2.0-alpha.1/Overview.mp4)
 
-**Go from a WRF forecast to a map, a point reading and a vertical profile in the same local session.** Switch forecast products without rerunning the solver or writing a plotting script for every diagnostic. No AI account is required.
+**Run WRF from your browser, then explore maps, point values and vertical profiles.** Switch forecast products without rerunning the solver or writing a plotting script for every diagnostic. No AI account is required.
 
 ![Six-hour WRF example over the central United States showing wind, estimated sea-level pressure and three-hour precipitation](docs/forecast.png)
 
-## Open the workstation
+## Run a forecast without a terminal or an LLM
 
-1. Download the [source ZIP](https://github.com/saifal525/NWP-Workstation/archive/refs/tags/v0.2.0-alpha.1.zip) and extract it.
+Once your Linux solver stack is installed, you can go from a GFS cycle to WRF maps entirely in the application. The wizard installs the workstation's Python packages. You supply [WRF, WPS, matching MPI and static geography](docs/wrf.md) separately. The offline practice viewer below works without them.
+
+1. Extract the [release ZIP](https://github.com/saifal525/NWP-Workstation/archive/refs/tags/v0.3.0-alpha.1.zip) to a new folder. On **Windows 11** with Ubuntu as your default WSL2 distribution, double-click **Forecast.cmd**. On **Linux**, allow **Forecast.sh** to run as a program and choose **Run** in your file manager.
+2. In the browser, check the three installation folders and click **Install Python packages from PyPI and open** on first use. Keep the launcher running. [Prerequisites and setup help](docs/install.md)
+3. Choose **Find latest GFS**, or use an existing cached cycle. Enter latitude and longitude in degrees, spacing in km, duration in hours and MPI ranks. Try **27, 9** for a two-domain experiment. The prefilled historical date is for replay.
+4. Choose **Validate and estimate** to review the grid, then **Review inputs & run**. Check the download cap and computing requirements before **Start forecast**.
+5. **Jobs** tracks downloads, WPS, real and WRF. Stay on Jobs for automatic opening of the parent domain, or return later and choose **Open d01** or **Open d02**. Click a cell and move the forecast slider.
+
+<details>
+<summary>See the forecast review screen</summary>
+
+![Reviewing the two-domain grid and validated cached inputs before launch](docs/forecast-review.png)
+
+</details>
+
+**Prefer local AI?** Expand **Draft with a local model**, enter a loopback port and model ID, and describe the run. Inspect the returned fields and follow the same review steps. We tested **Qwen 4 35B A3B** and **Qwen 3.8 27B** in LM Studio for recipe drafting and a structured planning call. WRF computes the forecast. [Test conditions and limitations](docs/local-models.md)
+
+## Try the viewer without WRF
+
+1. Download the [source ZIP](https://github.com/saifal525/NWP-Workstation/archive/refs/tags/v0.3.0-alpha.1.zip) and extract it.
 2. **Windows 11** — Double-click `open.cmd`. **Linux or Ubuntu on WSL2** — Open a terminal in the extracted directory and run `sh open.sh`.
 3. Confirm the science installation and open the practice viewer. Return with the same launcher next time.
 
@@ -54,10 +73,12 @@ Open [the local viewer](http://127.0.0.1:8931/). Move the slider, choose precipi
 
 |Manual operation|Optional model assistance|
 |---|---|
-|Enter the center and resolutions under Domain planner. Download the recipe.|Ask a local model to propose a recipe. Inspect all settings on the same screen.|
+|Enter the center and resolutions under Run forecast. Save the recipe or launch directly.|Ask a local model to propose a recipe. Inspect all settings on the same screen.|
 |Use `nwp plan examples/triple.json` to estimate costs.|Use `nwp suggest` for a JSON proposal or `nwp local` for one tool call.|
 |Use `nwp guide --recipe examples/plains.json` for a reviewed Linux workflow.|Use `nwp guide --ask` for the same steps starting with natural language.|
 |Check `nwp list`, `nwp status ID` and `nwp report ID`.|Attach `nwp mcp` to a compatible client. An operator can authorize one exact recipe for execution.|
+
+The [NWP Beast workflow tools](docs/agents.md) cover workspace checks, domain design, namelists, guarded execution, status, diagnosis, opening results and 2D products. Existing clients can continue using the CLI and MCP. The videos above show the earlier viewer workflow.
 
 Read the [local model walkthrough](docs/local-models.md) and [MCP, Hermes and cloud guide](docs/agents.md). Model weights and credentials stay outside the distribution.
 
@@ -110,6 +131,8 @@ flowchart TD
  CLI --> Core
  MCP --> Core
  LocalModel --> CLI
+ LocalModel --> FastAPI
+ Core --> GFS --> Jobs
  Core --> Verification
  Core --> Domains
  Core --> NetCDF

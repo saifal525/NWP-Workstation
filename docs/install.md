@@ -1,5 +1,15 @@
 # Installation and diagnostics
 
+## Browser forecast launcher
+
+Use a new extracted folder per release. Prerequisites are Python 3.11+ with venv, an initialized Linux user, a browser, and an external MPI build of [WRF and WPS with static geography](wrf.md). For Windows, use Ubuntu 24.04 as the default WSL2 distribution. If Ubuntu is missing, the existing setup.cmd workflow offers WSL installation under the wrf option. Administrative setup, Linux user creation, compilation and geography acquisition may require work outside the application.
+
+Double-click **Forecast.cmd** on Windows. For Linux, enable executable permission in file properties and run **Forecast.sh** from the file manager. The equivalent shell command is `sh Forecast.sh`. The launcher starts a one-use setup page on loopback. Enter absolute Linux paths to trusted installations. The three fields show the expected files. Check **Remember** to store paths in `~/.config/nwp-workstation/forecast.json`. On Windows-mounted folders the launcher keeps packages under `~/.local/share/nwp-workstation/desktop` on Linux to avoid slow cross-filesystem writes. Elsewhere it uses `.nwp-linux`. The installer creates a private project environment with the agent profile, including the scientific viewer. No model weights are downloaded. Leave the launcher open and keep its private link local. Close it after the run. The job worker can continue after disconnection.
+
+On Windows, local model access from WSL uses Windows curl.exe on PATH. A Linux-hosted model needs no Windows bridge. If the setup page does not appear, check browser integration and WSL localhost forwarding. Keep outputs on the Linux filesystem. The default directory is `~/nwp-experiments`. Each cycle cache lives under `gfs/YYYYMMDDTHHZ` there unless you set NWP_GFS_CACHE to a dedicated cache root. Cache retention is manual. Keep sufficient free space.
+
+## Viewer and other profiles
+
 For the recommended science profile, run `open.cmd` on Windows or `sh open.sh` on Linux. The first launch runs setup. Run setup again to change profiles or upgrade an existing installation.
 
 The viewer works on its own. The numerical runner uses an external Linux WRF and WPS installation. Start with the smallest profile that fits your task. All profiles include the offline planner, verification and command-line job manager.

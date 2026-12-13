@@ -5,6 +5,10 @@ Use `nwp mcp` as a local stdio subprocess with the agent extra installed. The [M
 |Tool|Example JSON arguments|Result|
 |---|---|---|
 |plan_wrf|{"config":{"lat":38.5,"lon":-98,"spacing":[27000,9000],"start":"2026-12-04T12Z"}}|Dry run, approximate budgets, forcing names|
+|nwp_workspace_plan|Same config|Local GFS gaps, resource estimates and solver issues|
+|nwp_run_metadata|job_id|Saved recipe and current state|
+|nwp_run_advice|job_id|Status, diagnostic hints or available domains|
+|nwp_open_run|job_id|History names and domain links relative to the local browser server|
 |domain_outline|Same config|Approximate geographic polygons in degrees|
 |verify_precipitation|{"samples":{"forecast":[1,2],"observed":[0,2],"threshold":1}}|Paired mm scores|
 |get_system_capabilities|{}|Host and tool indicators|
@@ -43,9 +47,13 @@ For [Codex](https://developers.openai.com/codex/mcp/) and [Claude Code](https://
 
 ## Optional execution on Linux
 
-The operator can set NWP_APPROVED_RECIPE to an absolute path to an operator-controlled JSON recipe and NWP_INPUTS to an absolute GFS cycle directory. Use a private, stable NWP_EXPERIMENTS directory. Keep those files and the server environment outside agent write access. Set the WRF installation paths and resource policy first. Restart the chosen server after configuring the environment. The default has no launch endpoint.
+The operator can set NWP_APPROVED_RECIPE to an absolute path to an operator-controlled JSON recipe and NWP_INPUTS to an absolute GFS cycle directory. Use a private, stable NWP_EXPERIMENTS directory. Keep those files and the server environment outside agent write access. Set the WRF installation paths and resource policy first. Restart the chosen server after configuring the environment. The default MCP server exposes no execution tool. The desktop launcher has a separate session key and ten-minute, single-use forecast review.
 
-This enables run_approved_wrf with the same config as plan_wrf and cancel_approved_wrf with a job_id. Alternatively POST the recipe itself as JSON to /jobs. An exact match after default expansion can spend the authorization once per experiment root, even on failure. Check the resulting job ID with job_status or GET /jobs/{key}. A different root creates a different authorization scope. Unset both variables and stop the service after use. Anyone able to access the enabled server can spend the approval. This is for trusted single-user hosts only. Authorization has isolated tests, live agent-driven execution is unqualified.
+This enables run_approved_wrf with the same config as plan_wrf and cancel_approved_wrf with a job_id. Alternatively POST the recipe itself as JSON to /jobs. An exact match after default expansion can spend the authorization once per experiment root, even on failure. Check the resulting job ID with job_status or GET /jobs/{key}. A different root creates a different authorization scope. Unset both variables and stop the service after use. Anyone able to access the enabled server can spend the approval. This is for trusted single-user hosts only. For automatic GFS retrieval instead of pre-staged inputs, leave NWP_INPUTS unset and supply NWP_APPROVED_DOWNLOAD_MIB as a positive integer within the installation limit. This authorizes NOAA checks and a bounded download for the exact recipe. A failed review consumes the authorization. No approval can be created through MCP.
+
+## NWP Beast workflow
+
+Use nwp_workspace_plan, plan_wrf, domain_outline and generate_namelists for review. With operator approval use run_approved_wrf once, then job_status and nwp_run_advice. For a completed job, open the domain link from nwp_open_run on the same workstation, or call list_weather_products and generate_weather_map. Domain numbers start at one and frame indices at zero. Inspect a cell with inspect_forecast_location or plot a time series with generate_point_chart. These portable operations cover the public WRF/GFS workflow. They exclude private integrations, remote machine control, ICON and other data providers.
 
 ## Chat Completions proposals
 

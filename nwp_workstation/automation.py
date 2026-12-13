@@ -8,7 +8,10 @@ from .core import Recipe
 
 
 def enabled():
-    return bool(os.getenv("NWP_APPROVED_RECIPE") and os.getenv("NWP_INPUTS"))
+    return bool(
+        os.getenv("NWP_APPROVED_RECIPE")
+        and (os.getenv("NWP_INPUTS") or os.getenv("NWP_APPROVED_DOWNLOAD_MIB"))
+    )
 
 
 def identity(r):
@@ -22,7 +25,9 @@ def approved():
     if not enabled():
         raise ValueError("No operator approval configured")
     source = Path(os.environ["NWP_APPROVED_RECIPE"])
-    if not source.is_absolute() or not Path(os.environ["NWP_INPUTS"]).is_absolute():
+    if not source.is_absolute() or (
+        os.getenv("NWP_INPUTS") and not Path(os.environ["NWP_INPUTS"]).is_absolute()
+    ):
         raise ValueError("Operator paths must be absolute")
     r = Recipe(**json.loads(source.read_text()))
     return r, identity(r)
@@ -40,7 +45,18 @@ def launch(config):
     jobs.root().mkdir(mode=0o700, parents=True, exist_ok=True)
     try:
         with (jobs.root() / (".used-" + key)).open("x") as marker:
-            result = jobs.submit(r, Path(os.environ["NWP_INPUTS"]))
+            if os.getenv("NWP_INPUTS"):
+                result = jobs.submit(r, Path(os.environ["NWP_INPUTS"]))
+            else:
+                from . import forecast
+
+                cap = int(os.environ["NWP_APPROVED_DOWNLOAD_MIB"])
+                if not 1 <= cap <= int(os.getenv("NWP_DOWNLOAD_MIB", "2200")):
+                    raise ValueError("Check the approved download cap in MiB")
+                budget = forecast.review(r)["budget_mib"]
+                if budget > cap:
+                    raise ValueError("Cycle exceeds operator download cap")
+                result = forecast.launch(r, budget)
             marker.write(result["id"])
     except FileExistsError as exc:
         raise ValueError("Approval already spent in this experiment root") from exc

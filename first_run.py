@@ -6,6 +6,22 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 WINDOWS = os.name == "nt"
 ENV = ROOT / (".nwp-win" if WINDOWS else ".nwp-linux")
+
+
+def desktop_environment():
+    # Keep large dependency trees on the Linux filesystem under WSL.
+    if not WINDOWS and ROOT.parts[1:2] == ("mnt",):
+        import hashlib
+
+        edition = hashlib.sha256(
+            str(ROOT).encode() + (ROOT / "pyproject.toml").read_bytes()
+        ).hexdigest()[:16]
+        return Path.home() / ".local/share/nwp-workstation/desktop" / edition
+    return ENV
+
+
+if not WINDOWS and "--desktop" in sys.argv:
+    ENV = desktop_environment()
 BIN = ENV / ("Scripts" if WINDOWS else "bin")
 PY = BIN / ("python.exe" if WINDOWS else "python")
 CLI = BIN / ("nwp.exe" if WINDOWS else "nwp")
@@ -29,6 +45,11 @@ def choice_requested(args):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("profile", choices=PROFILES, nargs="?")
+    p.add_argument(
+        "--desktop",
+        action="store_true",
+        help="Keep Windows-mounted forecast dependencies in Linux home",
+    )
     p.add_argument("--check", action="store_true")
     p.add_argument(
         "--yes",

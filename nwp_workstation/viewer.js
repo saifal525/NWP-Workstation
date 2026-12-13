@@ -275,7 +275,7 @@ async function startAtlas() {
         wind: el("windLayer").checked,
         contours: el("contours").checked,
       });
-    const response = await fetch(url);
+    const response = await fetch(scoped(url));
     if (!response.ok) {
       if (ticket !== img.ticket) return;
       el("banner").textContent = "Unavailable";
@@ -484,7 +484,7 @@ async function startAtlas() {
       ["dc", "dewpoint"],
     ])
       if (el(id).value) q.set(key, el(id).value);
-    const r = await fetch("/chart.png?" + q);
+    const r = await fetch(scoped("/chart.png?" + q));
     if (!r.ok) throw Error((await r.json()).detail);
     URL.revokeObjectURL(el("chartImage").src);
     el("chartImage").src = el("saveChart").href = URL.createObjectURL(

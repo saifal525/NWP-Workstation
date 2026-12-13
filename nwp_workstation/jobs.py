@@ -42,7 +42,7 @@ def cancel(key):
     return dict(id=key, cancellation_requested=True)
 
 
-def submit(recipe, inputs):
+def submit(recipe, inputs, download_mib=0):
     if sys.platform != "linux":
         raise ValueError("Use Linux for WRF")
     recipe.plan()
@@ -59,6 +59,7 @@ def submit(recipe, inputs):
                 "nwp_workstation.jobs",
                 key,
                 str(Path(inputs).resolve()),
+                str(download_mib),
             ],
             stdout=f,
             stderr=subprocess.STDOUT,
@@ -77,20 +78,47 @@ if __name__ == "__main__":
     try:
         with (root() / ".solver.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            recipe = Recipe(**json.loads((d / "recipe.json").read_text()))
+            inputs = Path(sys.argv[2])
+            if len(sys.argv) > 3 and int(sys.argv[3]):
+                from .gfs import fetch
+
+                def progress(name, count):
+                    if (d / "cancel").exists():
+                        raise InterruptedError("Cancelled")
+                    temp = d / "progress.tmp"
+                    temp.write_text(
+                        json.dumps(
+                            dict(
+                                id=key,
+                                status="running",
+                                stage="GFS",
+                                file=name,
+                                received_mib=count // 2**20,
+                            )
+                        )
+                    )
+                    temp.replace(d / "status.json")
+
+                inputs = Path(
+                    fetch(recipe, inputs, int(sys.argv[3]), progress)["inputs"]
+                )
             run(
-                Recipe(**json.loads((d / "recipe.json").read_text())),
-                Path(sys.argv[2]),
+                recipe,
+                inputs,
                 root(),
                 key,
             )
     except Exception as exc:
-        if status(key)["status"] == "queued":
+        if status(key)["status"] in ("queued", "running"):
             tmp = d / "failed.tmp"
             tmp.write_text(
                 json.dumps(
                     dict(
                         id=key,
-                        status="failed",
+                        status="cancelled"
+                        if isinstance(exc, InterruptedError)
+                        else "failed",
                         error="Solver busy"
                         if isinstance(exc, BlockingIOError)
                         else str(exc),
