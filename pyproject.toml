@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nwp-workstation"
-version = "0.1.0a2"
+version = "0.2.0a1"
 license = {file = "LICENSE"}
 description = "Local WRF experiment planning, visualization and verification"
 authors = [{name="Saif Obaid Saif AlDarmaki"}]
@@ -24,5 +24,5 @@ nwp = "nwp_workstation.cli:main"
 packages = ["nwp_workstation"]
 
 [tool.setuptools.package-data]
-nwp_workstation = ["*.html","outlines.json"]
+nwp_workstation = ["*.html","*.js","outlines.json"]
 

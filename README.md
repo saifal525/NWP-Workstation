@@ -4,20 +4,38 @@
 
 [Saif Obaid Saif AlDarmaki](https://github.com/saifal525) · Research alpha · [First run](docs/install.md) · [WRF tutorial](docs/wrf.md) · [Local models](docs/local-models.md) · [Validation](docs/validation.md)
 
-![NWP Workstation showing an offline example with a temperature field, forecast timeline and point meteogram](docs/viewer.png)
+[Download v0.2.0-alpha.1](https://github.com/saifal525/NWP-Workstation/releases/tag/v0.2.0-alpha.1) · [Watch the quick start](https://github.com/saifal525/NWP-Workstation/releases/download/v0.2.0-alpha.1/Quickstart.mp4) · [See a real WRF case](https://github.com/saifal525/NWP-Workstation/releases/download/v0.2.0-alpha.1/Overview.mp4)
 
-Use the graphical viewer without an account or language model. Design a regional experiment, inspect its budget and run a local WRF installation from Linux. If you use an AI assistant, give it the same planning and analysis tools through MCP.
+**Go from a WRF forecast to a map, a point reading and a vertical profile in the same local session.** Switch forecast products without rerunning the solver or writing a plotting script for every diagnostic. No AI account is required.
 
-## First start
+![Six-hour WRF example over the central United States showing wind, estimated sea-level pressure and three-hour precipitation](docs/forecast.png)
 
-Download the [release](https://github.com/saifal525/NWP-Workstation/releases) source archive, extract it and open the project directory. Alternatively clone the source.
+## Open the workstation
+
+1. Download the [source ZIP](https://github.com/saifal525/NWP-Workstation/archive/refs/tags/v0.2.0-alpha.1.zip) and extract it.
+2. **Windows 11** — Double-click `open.cmd`. **Linux or Ubuntu on WSL2** — Open a terminal in the extracted directory and run `sh open.sh`.
+3. Confirm the science installation and open the practice viewer. Return with the same launcher next time.
+
+You need Python 3.11+ and internet for installation. The installer checks prerequisites and may offer help installing missing software. Use `setup.cmd` or `sh install` to select another profile. The synthetic example works offline and requires no WRF compilation. For your own WRF simulations, use Linux or WSL2 and follow the [WRF guide](docs/wrf.md).
+
+**Try it** · Hover over the rain band, click to pin a cell and move the timeline. Choose Four-Level Plan to compare winds aloft. Switch to 0–1.5 km shear, then open a time section. [Explore all fields, units and scientific limitations](docs/products.md).
+
+|Forecast question|Where to look|
+|---|---|
+|Where is precipitation changing?|Basic Plan, Rain & Thunder, simulated reflectivity and candidate storm tracks|
+|How does wind change with height?|Four-Level Plan and 0–1, 0–1.5 and 0–6 km bulk shear|
+|Where are thermal gradients strengthening?|850 and 925 hPa frontogenesis|
+|How moist or unstable is the column?|Fog and thermal fields, precipitable water, CAPE, CIN, freezing levels and tephigrams|
+|How does one location evolve?|Meteogram, time section and pinned cell values|
+
+## Developer installation
 
 ```sh
 git clone https://github.com/saifal525/NWP-Workstation.git
 cd NWP-Workstation
 ```
 
-**Windows 11** · Open `setup.cmd` and choose **viewer**. For numerical simulations choose **wrf** to use Ubuntu via WSL2. Complete Ubuntu initialization first if prompted.
+**Windows 11** · Open `setup.cmd` and choose **science**. For numerical simulations choose **wrf** to use Ubuntu via WSL2. Complete Ubuntu initialization first if prompted.
 
 **Linux or Ubuntu in WSL2** · Run `./install` and choose a profile. For repeated use activate the environment with `. .nwp-linux/bin/activate`. On Windows use `.nwp-win\Scripts\Activate.ps1` in PowerShell.
 
@@ -28,7 +46,7 @@ nwp doctor
 nwp start
 ```
 
-Open [the local viewer](http://127.0.0.1:8931/). Move the slider, choose precipitation and extract a point series. Stop with Ctrl+C. The demonstration is synthetic and works offline after installation.
+Open [the local viewer](http://127.0.0.1:8931/). Move the slider, choose precipitation and pin a point. Stop with Ctrl+C. The demonstration is synthetic and works offline after installation.
 
 ![Synthetic example of cumulative rainfall over nine hours](docs/rain.gif)
 
@@ -63,7 +81,7 @@ nwp compare examples/plains.json examples/physics.json
 |WRF-ARW 4.7.1 and WPS 4.7.0|Real six-hour GFS integrations at 27 km, 27→9 km and 9→3→1 km with hourly histories. See [numerical results](docs/validation.md).|
 |Inputs|GFS 0.25° GRIB2, user-supplied WRF NetCDF history and synthetic examples. No bundled forcing.|
 |Surface products|Temperature, dew point, humidity, wind speed, surface pressure, boundary layer height and accumulated rainfall when variables exist.|
-|Profiles|Skew-T, nearest-cell time-height and vertical sections on compatible WRF files.|
+|Profiles|Tephigram, meteogram, Skew-T, nearest-cell time-height and vertical sections on compatible WRF files.|
 |Verification|Paired rainfall scores and matched-window experiment differences. Users supply quality-controlled pairs.|
 |Interfaces|CLI, FastAPI, browser, stdio MCP, local Chat Completions. No mandatory AI component.|
 |Systems|Windows viewer and Ubuntu 24.04 under WSL2 tested. Other Linux distributions and macOS require separate validation.|

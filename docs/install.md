@@ -1,5 +1,7 @@
 # Installation and diagnostics
 
+For the recommended science profile, run `open.cmd` on Windows or `sh open.sh` on Linux. The first launch runs setup. Run setup again to change profiles or upgrade an existing installation.
+
 The viewer works on its own. The numerical runner uses an external Linux WRF and WPS installation. Start with the smallest profile that fits your task. All profiles include the offline planner, verification and command-line job manager.
 
 |Profile|Additional packages|

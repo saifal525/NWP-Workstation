@@ -18,8 +18,11 @@ Use `nwp mcp` as a local stdio subprocess with the agent extra installed. The [M
 |extract_point_forecast|job_id, lat, lon, product, domain|Nearest series and distances|
 |atmospheric_profile|job_id, lat, lon, index, domain|WRF mass levels|
 |compare_rain|left and right job IDs, valid UTC as YYYY-MM-DD_HH:MM:SS, hours, domain|Matched rainfall differences|
+|list_weather_products|job_id, domain|Field IDs, missing inputs and units|
+|inspect_forecast_location|job_id, index, product, lat, lon, domain|A grid sample, forecast time and diagnostic method|
+|generate_point_chart|job_id, index, lat, lon, domain, kind|Save meteogram, time-section or tephigram|
 
-The last four require viewer dependencies. The default server has no solver or network authority. It can produce new local plot files. Setting NWP_ONLINE=1 before launch adds check_gfs with config and optional latest flag. This contacts NOAA's public object storage. Model clients can see returned data, including job locations and recipes, so use local-only clients for sensitive studies. Domain numbers start at 1, frame indices at 0.
+The last seven require viewer dependencies. For a full [forecast desk](products.md), install the agent profile. The default server has no solver or network authority. It can produce new local plot files. Setting NWP_ONLINE=1 before launch adds check_gfs with config and optional latest flag. This contacts NOAA's public object storage. Model clients can see returned data, including job locations and recipes, so use local-only clients for sensitive studies. Domain numbers start at 1, frame indices at 0.
 
 Use the active virtual environment's absolute nwp executable if the client cannot inherit PATH. For [Hermes](https://hermesagent.com/docs/user-guide/features/mcp) merge this entry into a user-selected profile, preserving other entries.
 

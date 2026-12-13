@@ -112,6 +112,46 @@ import importlib.util
 if importlib.util.find_spec("netCDF4") and importlib.util.find_spec("matplotlib"):
 
     @server.tool()
+    def list_weather_products(job_id: str, domain: int = 1) -> dict:
+        """List 2D product IDs, missing variables and units for a completed job."""
+        from .products import catalog
+
+        return catalog(workflows.output_frames(job_id, domain)[0])
+
+    @server.tool()
+    def inspect_forecast_location(
+        job_id: str,
+        lat: float,
+        lon: float,
+        index: int,
+        product: str = "basic",
+        domain: int = 1,
+    ) -> dict:
+        """Nearest cell at geographic degrees, zero-based forecast frame. Use list_weather_products IDs."""
+        from .products import probe
+
+        return probe(workflows.output_frames(job_id, domain), index, product, lat, lon)
+
+    @server.tool()
+    def generate_point_chart(
+        job_id: str, lat: float, lon: float, index: int, kind: str, domain: int = 1
+    ) -> dict:
+        """Save meteogram, time-section or tephigram for geographic degrees in a completed job."""
+        import tempfile
+        from .charts import plot
+
+        png = plot(workflows.output_frames(job_id, domain), index, lat, lon, kind)
+        folder = jobs.folder(job_id) / "plots"
+        folder.mkdir(exist_ok=True)
+        if folder.is_symlink():
+            raise ValueError("Unsafe folder")
+        with tempfile.NamedTemporaryFile(
+            dir=folder, suffix=".png", delete=False
+        ) as out:
+            out.write(png)
+        return dict(plot=os.path.basename(out.name), bytes=len(png))
+
+    @server.tool()
     def compare_rain(
         left: str, right: str, valid: str, hours: int = 3, domain: int = 1
     ) -> dict:
@@ -140,7 +180,7 @@ if importlib.util.find_spec("netCDF4") and importlib.util.find_spec("matplotlib"
     def generate_weather_map(
         job_id: str, index: int, product: str = "temperature", domain: int = 1
     ) -> dict:
-        """Write a PNG to the job plots directory for a zero-based frame and one-based domain."""
+        """Save a local PNG by list_weather_products ID (basic, fog, upper850, shear015, front850, cape, reflectivity). Frame is zero-based, domain one-based."""
         return workflows.save_map(job_id, domain, index, product)
 
     @server.tool()

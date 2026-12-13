@@ -45,8 +45,8 @@ def main():
         subprocess.run(["wsl.exe", "--list", "--verbose"])
     if not args.profile and not args.check:
         args.profile = (
-            input("Profile [viewer], science, wrf, agent or full? ").strip().lower()
-            or "viewer"
+            input("Profile [science], viewer, wrf, agent or full? ").strip().lower()
+            or "science"
         )
     if (
         sys.platform == "linux"

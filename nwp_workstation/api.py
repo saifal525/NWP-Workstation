@@ -12,8 +12,12 @@ from .schemas import Config, Rain
 def create(data, domain=1):
     frames = view.timeline(data, domain)
     app = FastAPI(
-        title="NWP Workstation", version="0.1.0a1", docs_url=None, redoc_url=None
+        title="NWP Workstation", version="0.2.0a1", docs_url=None, redoc_url=None
     )
+    from .routes2d import register
+    from .products import chart_types
+
+    register(app, frames)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
 
     @app.middleware("http")
@@ -70,6 +74,7 @@ def create(data, domain=1):
             times=[f[2] for f in frames],
             synthetic=all(f[3] for f in frames),
             vertical=view.has_profile(frames[0]),
+            charts=chart_types(frames[0]),
             products=view.products(frames[0]),
             units=workflows.capabilities()["units"],
             system=doctor(),

@@ -2,8 +2,8 @@ param([ValidateSet('viewer','science','agent','full','wrf','check')][string]$Pro
 $ErrorActionPreference='Stop'
 Set-Location -LiteralPath $PSScriptRoot
 if (!$ProfileName) {
-  $ProfileName=Read-Host 'Choose viewer (default), science, agent, full, wrf (WSL2), or check'
-  if (!$ProfileName){$ProfileName='viewer'}
+  $ProfileName=Read-Host 'Choose science (default), viewer, agent, full, wrf (WSL2), or check'
+  if (!$ProfileName){$ProfileName='science'}
 }
 if ($ProfileName -eq 'wrf') {
   $distros=@(wsl.exe --list --quiet 2>$null | ForEach-Object {($_ -replace "`0",'').Trim()} | Where-Object {$_ -like 'Ubuntu*'})

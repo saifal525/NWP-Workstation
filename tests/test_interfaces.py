@@ -50,6 +50,9 @@ def test_mcp(monkeypatch):
         ) as c:
             tools = await c.list_tools()
             assert {t.name for t in tools.tools} == {
+                "list_weather_products",
+                "inspect_forecast_location",
+                "generate_point_chart",
                 "compare_rain",
                 "fit_domain",
                 "generate_weather_map",

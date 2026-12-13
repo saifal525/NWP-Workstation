@@ -72,7 +72,9 @@ def main():
             p.add_argument("--domain", type=int, choices=[1, 2, 3], default=1)
         p.add_argument(
             "--product",
-            choices=[
+            choices=None
+            if name in ("plot", "start")
+            else [
                 "rain",
                 "temperature",
                 "humidity",
@@ -81,8 +83,21 @@ def main():
                 "dewpoint",
                 "pbl",
             ],
-            default="temperature",
+            default=None if name == "start" else "temperature",
         )
+    for name in ("products", "probe", "chart"):
+        p = sub.add_parser(name)
+        p.add_argument("data", type=Path)
+        p.add_argument("--index", type=int, default=0)
+        p.add_argument("--domain", type=int, choices=[1, 2, 3], default=1)
+        if name != "products":
+            p.add_argument("lat", type=float)
+            p.add_argument("lon", type=float)
+        if name == "probe":
+            p.add_argument("--product", default="basic")
+        if name == "chart":
+            p.add_argument("kind", choices=["tephigram", "meteogram", "time-section"])
+            p.add_argument("target", type=Path)
     a = parser.parse_args()
     try:
         result = dispatch(a)
@@ -195,11 +210,19 @@ def dispatch(a):
         from .api import create
 
         if not a.data:
-            a.data = Path.home() / ".local/share/nwp-workstation/demo-v1.nc"
+            a.data = Path.home() / ".local/share/nwp-workstation/practice-v2.nc"
             a.data.parent.mkdir(parents=True, exist_ok=True)
             if not a.data.exists():
-                view.demo(a.data)
+                from .practice import create as practice
+
+                practice(a.data)
         url = f"http://127.0.0.1:{a.port}/"
+        if a.product:
+            from .products import SPECS
+
+            if a.product not in SPECS:
+                raise ValueError("Unknown map")
+            url += "?product=" + a.product
         print("Viewer", url, flush=True)
         if a.open:
             import threading, webbrowser
@@ -207,12 +230,27 @@ def dispatch(a):
             threading.Timer(1.5, webbrowser.open, args=[url]).start()
         return uvicorn.run(create(a.data, a.domain), host="127.0.0.1", port=a.port)
     frames = view.timeline(a.data, a.domain)
+    if c in ("products", "probe", "chart"):
+        from . import products, charts
+
+        if not 0 <= a.index < len(frames):
+            raise ValueError("Invalid frame")
+        if c == "products":
+            return products.catalog(frames[a.index])
+        if c == "probe":
+            return products.probe(frames, a.index, a.product, a.lat, a.lon)
+        png = charts.plot(frames, a.index, a.lat, a.lon, a.kind)
+        with a.target.open("xb") as out:
+            out.write(png)
+        return
     if c == "point":
         return view.point(frames, a.lat, a.lon, a.product)
     if c == "animate":
         return view.animate(frames, a.product, a.target)
     if c == "plot":
-        data = view.render(frames[a.index], a.product)
+        from . import products
+
+        data = products.render(frames, a.index, a.product)[0]
         with a.target.open("xb") as f:
             f.write(data)
 

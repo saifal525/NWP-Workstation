@@ -84,12 +84,12 @@ def output_frames(key, domain=1):
 
 
 def save_map(key, domain, index, product):
-    from .view import render
-
     frames = output_frames(key, domain)
     if not 0 <= index < len(frames):
         raise ValueError("Invalid frame")
-    png = render(frames[index], product)
+    from . import products
+
+    png = products.render(frames, index, product)[0]
     folder = jobs.folder(key) / "plots"
     folder.mkdir(exist_ok=True)
     if folder.is_symlink():
