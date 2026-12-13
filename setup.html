@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forecast setup · NWP Workstation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.48 system-ui;color:#173750;background:#edf3f6}
+header{background:#102f41;color:white;padding:20px 6%;font-size:20px;font-weight:700}
+header span{color:#8ae3d4;font-size:13px;letter-spacing:.12em;margin-left:18px}
+main{max-width:820px;margin:auto;padding:22px 16px}section,details,aside{background:white;padding:20px 24px;border-radius:14px;margin-bottom:16px;border:1px solid #c8d9e0}
+h1{font-size:28px;margin:0}h2,summary{margin:0;font-weight:650;font-size:20px}a{color:#00695e}button,summary{cursor:pointer}
+input,button{font:inherit;padding:10px;border-radius:7px;border:1px solid #91acb7}input[type=text]{width:100%;display:block;margin-top:5px}label{display:block;margin:15px 0}
+button{color:white;background:#006f67;border:none;padding:12px 22px;font-weight:650}button:disabled{opacity:.5}aside{border-left:5px solid #00766d;overflow-wrap:anywhere;position:sticky;bottom:10px}progress{width:100%;accent-color:#087267}small{display:block;color:#415c70}
+</style>
+<header>NWP Workstation <span>FORECAST SETUP</span></header>
+<main>
+<h1>Prepare this computer</h1>
+<p>@INFO@</p>
+<section @AUTO@>
+<h2>Install the forecast engine</h2>
+<p>Build <a href="https://github.com/wrf-model/WRF/releases/tag/v4.7.1" target="_blank" rel="noreferrer">WRF 4.7.1</a> and <a href="https://github.com/wrf-model/WPS/releases/tag/v4.7.0" target="_blank" rel="noreferrer">WPS 4.7.0</a> in your Linux home. Download <a href="https://www2.mmm.ucar.edu/wrf/users/download/get_sources_wps_geog.html" target="_blank" rel="noreferrer">UCAR global geography</a>. Completed components from this installer are reused.</p>
+<p><b>Allow 52 GiB free</b> in Linux and on the Windows drive holding WSL. About 2.9 GB of archives plus Ubuntu and Python packages. Compilation can take an hour or more. Keep this page and launcher open.</p>
+<small>Ubuntu installs missing compilers, MPI, NetCDF and libraries with administrator privileges. Your browser never asks for a password. Python packages come from PyPI. Each external component retains its own terms. Forecast downloads are reviewed separately.</small>
+<form><input type="hidden" name="mode" value="install"><input type="hidden" name="save" value="yes">
+<label><input required type="checkbox" name="consent" value="yes"> I authorize these downloads, package installation and local build.</label>
+<button>Install and open</button></form>
+</section>
+<p @UNSUPPORTED@>Automatic model builds require Ubuntu 24.04 on x86-64. Connect your existing installation below.</p>
+<details @SHOW@><summary>Use installed models</summary>
+<p>Confirm trusted Linux paths. The workstation runs these programs as your Linux user.</p>
+<form><input type="hidden" name="mode" value="existing">@FIELDS@
+<label><input name="save" type="checkbox" checked> Remember my selections</label>
+<label @AUTO@><input name="packages" type="checkbox" value="yes"> Install missing Ubuntu Python venv, certificates or MPI if needed</label>
+<button>Open workstation</button><small>Missing workstation packages will be installed from PyPI.</small></form></details>
+<aside hidden role="status"><strong></strong><progress></progress><small></small></aside>
+</main>
+<script>
+const statusBox=document.querySelector('aside'),text=statusBox.querySelector('strong'),bar=statusBox.querySelector('progress'),elapsed=statusBox.querySelector('small');
+let started=Date.now(),busy=false;
+function display(message,active){
+  busy=active;statusBox.hidden=false;text.textContent=message;bar.hidden=!active;
+  elapsed.textContent=active?'Elapsed '+Math.floor((Date.now()-started)/60000)+' min · You can leave this window in the background.':'';
+  for(const b of document.querySelectorAll('button'))b.disabled=active;
+}
+async function update(body){
+  try{
+    const response=await fetch(location.pathname,{method:'POST',body});
+    if(!response.ok)throw Error('Setup could not continue. Reopen the launcher.');
+    const s=await response.json();
+    if(s.url){location.replace(s.url);return}
+    if(s.error){display(s.error,false);return}
+    if(s.started){display(s.stage,true);setTimeout(()=>update('status=1'),1500)}
+  }catch(e){display('Connection lost. Refresh to check setup. '+e.message,false)}
+}
+for(const f of document.forms)f.onsubmit=e=>{
+ e.preventDefault();if(busy)return;started=Date.now();display('Checking dependencies',true);update(new URLSearchParams(new FormData(f)));
+};
+update('status=1');
+</script></html>

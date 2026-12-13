@@ -25,7 +25,22 @@ def inventory(recipe):
     )
 
 
+def check_idle():
+    lockfile = jobs.root() / ".solver.lock"
+    if os.name == "posix" and lockfile.is_file():
+        import fcntl
+
+        with lockfile.open("rb") as f:
+            try:
+                fcntl.flock(f, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise ValueError(
+                    "A forecast is already running. Check Jobs and wait for completion."
+                ) from exc
+
+
 def review(recipe):
+    check_idle()
     wrf.preflight(recipe, jobs.root())
     result = inventory(recipe)
     size = 0
@@ -53,6 +68,7 @@ def review(recipe):
 
 
 def launch(recipe, budget):
+    check_idle()
     wrf.preflight(recipe, jobs.root())
     if budget:
         return jobs.submit(recipe, cache(), budget)

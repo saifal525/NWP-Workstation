@@ -166,8 +166,10 @@ class Recipe:
 
 
 def load_installations():
-    config = Path.home() / ".config/nwp-workstation/installations.json"
-    if config.is_file():
+    directory = Path.home() / ".config/nwp-workstation"
+    for config in (directory / "installations.json", directory / "forecast.json"):
+        if not config.is_file():
+            continue
         data = json.loads(config.read_text())
         for key in ("WRF_ROOT", "WPS_ROOT", "WPS_GEOG"):
             if (

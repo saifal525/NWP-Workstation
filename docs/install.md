@@ -2,9 +2,32 @@
 
 ## Browser forecast launcher
 
-Use a new extracted folder per release. Prerequisites are Python 3.11+ with venv, an initialized Linux user, a browser, and an external MPI build of [WRF and WPS with static geography](wrf.md). For Windows, use Ubuntu 24.04 as the default WSL2 distribution. If Ubuntu is missing, the existing setup.cmd workflow offers WSL installation under the wrf option. Administrative setup, Linux user creation, compilation and geography acquisition may require work outside the application.
+Extract the whole release ZIP. The desktop bootstrap is included in the source download. The wheel is for Python users. Automatic setup targets Ubuntu 24.04 x86-64 on a desktop or WSL2 with Python 3.11+ and a browser. Ubuntu 24.04 normally includes Python 3.12.
 
-Double-click **Forecast.cmd** on Windows. For Linux, enable executable permission in file properties and run **Forecast.sh** from the file manager. The equivalent shell command is `sh Forecast.sh`. The launcher starts a one-use setup page on loopback. Enter absolute Linux paths to trusted installations. The three fields show the expected files. Check **Remember** to store paths in `~/.config/nwp-workstation/forecast.json`. On Windows-mounted folders the launcher keeps packages under `~/.local/share/nwp-workstation/desktop` on Linux to avoid slow cross-filesystem writes. Elsewhere it uses `.nwp-linux`. The installer creates a private project environment with the agent profile, including the scientific viewer. No model weights are downloaded. Leave the launcher open and keep its private link local. Close it after the run. The job worker can continue after disconnection.
+### Windows 11 x64
+
+Double-click **Forecast.cmd**. Leave its window open during use. You do not need to type commands. Windows must allow the PowerShell launcher. Respect organizational restrictions on downloaded software.
+
+If WSL2 is missing, enable **Virtual Machine Platform** in **Turn Windows features on or off**, install **Windows Subsystem for Linux** through Microsoft Store and restart Windows when requested. Windows may require administrator approval. Hardware virtualization must be enabled. [Microsoft WSL documentation](https://learn.microsoft.com/en-us/windows/wsl/install)
+
+The launcher looks for NWP-Ubuntu-24.04, Ubuntu-24.04 and Ubuntu. An existing Ubuntu distribution should be initialized and running 24.04 under WSL2. If none are present it offers a separate [Ubuntu image from Canonical](https://releases.ubuntu.com/24.04/) and an application user named nwp. This experimental option requires WSL2. The 389 MB image is verified against a pinned SHA-256 before [import](https://learn.microsoft.com/en-us/windows/wsl/use-custom-distro). Reserve 60 GiB on the drive holding the Linux filesystem. WSL can report more virtual space than physically available.
+
+### Ubuntu desktop
+
+Open **Forecast.sh** using the file manager's **Run as a program** action. Enable this in file properties if necessary. The optional shell equivalent is `sh Forecast.sh`. Use a regular account with a simple Linux home path without spaces and a desktop with PolicyKit authentication. Allow at least 52 GiB free. Aim for 8 GiB of available RAM and four CPU cores for the first small run. Larger domains can need substantially more.
+
+### What setup does
+
+- Checks saved paths, environment variables and the managed installation. **Use installed models** accepts trusted absolute Linux paths. The wizard checks executables, tables and geography indexes.
+- **Install and open** installs missing Ubuntu packages with your consent. These include GCC, GNU Fortran, Open MPI, NetCDF, HDF5, csh and Python venv. WSL uses Linux administrator privileges for apt. Native Ubuntu uses a system authorization dialog. The browser never collects passwords.
+- Retrieves WRF 4.7.1, WPS 4.7.0 and the UCAR high-resolution mandatory geography archive, about 2.9 GB combined. It verifies byte counts and SHA-256 before extraction. It builds distributed-memory WRF and serial WPS with GRIB2 support. The managed build adjusts the WRF Makefile so GNU ar can recreate the internal I/O library during the diffwrf step. No solver physics is changed.
+- Installs the Python agent profile including the scientific viewer. No language model is installed or required. In **Run forecast**, select a center and **Prepare a small forecast**. Check the grid and budget before starting. The six-hour GFS example needs roughly 1 GiB of inputs.
+
+### Reopening, repair and storage
+
+Reopen the same launcher and use the detected folders. Check `~/.local/share/nwp-workstation/solver/build.log` if compilation fails. Correct low disk space, network or package issues and retry setup. Completed components are reused. Incomplete builds remain under the managed solver directory for inspection. A checksum mismatch stops extraction. Check for a newer release before retrying changed upstream files.
+
+The managed solver lives under `~/.local/share/nwp-workstation/solver`. Its verified tar archives can be removed after successful setup to recover about 2.9 GB. Keep compiled trees and extracted geography. The CLI and MCP server can also use the saved paths. Explicit environment variables and prior installations.json entries take precedence for CLI use. Preferences live in `~/.config/nwp-workstation/forecast.json`. Windows-mounted projects keep Python packages in `~/.local/share/nwp-workstation/desktop`. Linux-local projects use `.nwp-linux`. Keep the setup link private.
 
 On Windows, local model access from WSL uses Windows curl.exe on PATH. A Linux-hosted model needs no Windows bridge. If the setup page does not appear, check browser integration and WSL localhost forwarding. Keep outputs on the Linux filesystem. The default directory is `~/nwp-experiments`. Each cycle cache lives under `gfs/YYYYMMDDTHHZ` there unless you set NWP_GFS_CACHE to a dedicated cache root. Cache retention is manual. Keep sufficient free space.
 
@@ -34,7 +57,7 @@ After the viewer install run `.nwp-win\Scripts\nwp.exe start --open` from the re
 
 Run `./install --check` or `sh install --check`. The wizard can offer apt for missing Python and venv on Debian-family Linux. Use `./install wrf` for the WRF path checks or `./install agent` to include MCP. The Linux environment is .nwp-linux. Repeat setup to add optional packages. Unattended example `./install full --yes` installs Python dependencies without the interactive demo or compiler installation.
 
-If required, Ubuntu users may opt into an apt prompt for conventional compiler, MPI, HDF5, NetCDF and GRIB development prerequisites. Verify compiler and MPI compatibility with the exact solver release. No automatic model compilation, third-party licence acceptance or geography download. Follow the linked official build instructions in [the model guide](wrf.md). The wizard accepts existing installation directories, saves their paths to ~/.config/nwp-workstation/installations.json when absent, and respects explicit exported variables first. Use a writable Linux experiment root and a trusted software tree.
+If required, Ubuntu users may opt into an apt prompt for conventional compiler, MPI, HDF5, NetCDF and GRIB development prerequisites. Verify compiler and MPI compatibility with the exact solver release. These command-line profiles leave compilation and geography to the operator. Use the Forecast launcher for automation. Follow the linked official build instructions in [the model guide](wrf.md). The wizard accepts existing installation directories, saves their paths to ~/.config/nwp-workstation/installations.json when absent, and respects explicit exported variables first. Use a writable Linux experiment root and a trusted software tree.
 
 ### Manual Python installation
 

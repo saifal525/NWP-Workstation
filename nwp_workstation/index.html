@@ -40,7 +40,7 @@ main{max-width:1600px;padding:0 3% 30px}.grid{grid-template-columns:190px minmax
 <aside><h2>Forecast time</h2><b id="stamp"></b><hr><label>Product<select id="product"><option value="temperature">2 m temperature · °C</option><option value="rain">Total precipitation · mm</option></select></label>
 <div id="readout"></div><hr><h2>Point products</h2><div class="bar"><label>Latitude °N<input id="lat" type="number" value="38.5" step=".1"></label><label>Longitude °E<input id="lon" type="number" value="-98" step=".1"></label></div><button id="sample" class="go">Extract nearest cell</button><button id="favorite">☆ Save point</button><select aria-label="Saved points" id="places"><option>Saved points</option></select><div id="chartOptions"></div><details hidden id="profiles"><summary>Vertical diagnostics</summary><p>Use the point above as the origin. A section also needs an endpoint.</p><label>End latitude °N<input id="endLat" value="39" type="number" step="any"></label><label>End longitude °E<input id="endLon" value="-97" type="number" step="any"></label><div id="vertical"></div></details><p id="note"></p><svg id="plot" viewBox="0 0 250 135"></svg></aside></div></section>
 <div id="tip" hidden></div><dialog id="chart"><div class="bar"><button onclick="this.closest('dialog').close()">Close</button><a download="point.png" id="saveChart">Save PNG</a></div><img id="chartImage" alt="Point chart"></dialog><section hidden><article><h1>Run a WRF forecast</h1><p id="setupInfo"></p>
-<button id="latest">Find latest GFS</button> <small id="cycleState">Checks NOAA online. The prefilled cycle is a historical example.</small><p>Grid spacing in km · UTC start time · example grid over the central US. All grids share dimensions. Inner spacings require a 3:1 ratio.</p>
+<button id="quick" class="go">Prepare a small forecast</button> <button id="latest">Find latest GFS</button> <small id="cycleState">Checks NOAA online. The prefilled cycle is a historical example.</small><p>Grid spacing in km · UTC start time · example grid over the central US. All grids share dimensions. Inner spacings require a 3:1 ratio.</p>
 <details id="aiBox"><summary>Draft with a local model</summary><p>Only the text below goes to the configured local model. Review the proposal before using it.</p><label>Loopback port <input id="modelPort" type="number" min="1024" max="65535" placeholder="1234"></label>
 <label>Model ID <input id="modelName" placeholder="Your local model"></label>
 <label id="hostChoice" hidden><input type="checkbox" id="winModel"> Model runs on the Windows host</label><p>Use a Chat Completions server with JSON schema support on the same Linux or Windows host as the app. Leave blank to use existing server settings.</p><textarea id="modelText" aria-label="Request">Plan 6 hours from 2026-12-04T12Z at 38.5 N, 98 W with spacing 27000 and 9000 metres.</textarea><button id="ask">Draft recipe</button></details>
@@ -111,16 +111,32 @@ el('verify').onclick=async()=>el('scores').textContent=fmt(await api('verify',el
 
 let ticket=null, jobTimer,tracked;
 const info=el('runInfo');
+el('quick').onclick=async()=>{
+  const lat=el('centerLat').valueAsNumber,lon=el('centerLon').valueAsNumber;
+  if(!Number.isFinite(lat)||!Number.isFinite(lon)){el('cycleState').textContent='Enter a valid center first.';return}
+  const r={start:'2026-01-01T00Z',lat,lon,spacing:[27000],hours:6,ranks:cap.system.cores>=4?2:1,nx:61,ny:61,levels:40,projection:'auto',cu:1,microphysics:6};
+  const v=el('config').value;invalidate();el('quick').disabled=true;el('latest').disabled=true;
+  try{
+    el('cycleState').textContent='Looking for the latest complete six-hour NOAA GFS cycle…';
+    const check=await api('forecast/latest',fmt(r));
+    if(v!==el('config').value)return;
+    if(check.state!=='listed')throw Error('No complete cycle found.');
+    r.start=check.cycle;fill(r);el('config').value=fmt(r);
+    await el('plan').onclick();
+    if(el('config').value===fmt(r)&&!el('reviewRun').disabled)await el('reviewRun').onclick();
+  }catch(e){el('cycleState').textContent=e.message}
+  finally{el('quick').disabled=false;el('latest').disabled=false}
+};
 el('latest').onclick=async()=>{
   invalidate();const v=el('config').value;
-  const note=el('cycleState');note.textContent='Looking for a complete NOAA cycle…';el('latest').disabled=true;
+  const note=el('cycleState');note.textContent='Looking for a complete NOAA cycle…';el('latest').disabled=true;el('quick').disabled=true;
   try{
     const check=await api('forecast/latest',v);
     if(v!==el('config').value)return;
     if(check.state!=='listed')throw Error('No complete cycle found.');
     const r=values();r.start=check.cycle;fill(r);el('config').value=fmt(r);
     note.textContent='Cycle '+r.start+' loaded. Validate your grid next.';
-  }catch(e){note.textContent=e.message}finally{el('latest').disabled=false}
+  }catch(e){note.textContent=e.message}finally{el('latest').disabled=false;el('quick').disabled=false}
 };
 el('reviewRun').onclick=async()=>{
   const v=el('config').value;el('reviewRun').disabled=true;
@@ -176,5 +192,5 @@ el('refresh').onclick=refreshJobs;
 
 (async()=>{cap=await api('capabilities');el('profiles').hidden=!cap.vertical.length;
 for(let mode of cap.vertical){if(mode==='time-height'&&cap.times.length<2)continue;let b=document.createElement('button');b.textContent=mode;b.onclick=()=>window.open(scoped('/vertical?'+new URLSearchParams({lat:el('lat').value,lon:el('lon').value,end_lat:el('endLat').value,end_lon:el('endLon').value,index:slider.value,mode})),'_blank','noopener');el('vertical').append(b)}
-el('hostChoice').hidden=!cap.system.wsl;el('setupInfo').textContent=cap.system.os==='Linux'?'Step 1 · Select a cycle and check your grid. Step 2 · Review inputs and run.':'Planning and viewing on this computer. For WRF on Windows, open Forecast.cmd in the project folder to use Ubuntu under WSL2.';el('launch').hidden=!cap.approved;if(location.hash==='#forecast')buttons[1].click();await startAtlas();const params=new URLSearchParams(location.search);if(params.has('run'))document.querySelector('header small').textContent='WRF · '+params.get('run').slice(0,8)+' · d0'+params.get('domain')})();
+el('hostChoice').hidden=!cap.system.wsl;el('setupInfo').textContent=cap.system.os==='Linux'?'Choose your center below. Prepare a small forecast checks NOAA online and resets other fields to a six-hour 27 km grid for review. Or select a cycle and configure your own grids.':'Planning and viewing on this computer. For WRF on Windows, open Forecast.cmd in the project folder to use Ubuntu under WSL2.';el('launch').hidden=!cap.approved;if(location.hash==='#forecast')buttons[1].click();await startAtlas();const params=new URLSearchParams(location.search);if(params.has('run'))document.querySelector('header small').textContent='WRF · '+params.get('run').slice(0,8)+' · d0'+params.get('domain')})();
 </script></html>

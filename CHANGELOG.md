@@ -1,5 +1,11 @@
 # Changes
 
+## 0.4.0a1 · first forecast setup
+
+- Added a consent-based Ubuntu 24.04 installer for compiler dependencies, MPI, NetCDF, WRF, WPS and global static geography.
+- Added checksummed downloads, progress, existing installation detection and an optional Windows WSL2 Ubuntu import.
+- Added a small forecast preset with a NOAA cycle check and review before execution.
+
 ## 0.3.0a1 · browser forecast execution
 
 - Added desktop setup for external Linux solver installations, GFS review, capped downloads, job monitoring, cancellation and per-domain viewing.

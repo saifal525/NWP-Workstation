@@ -1,0 +1,24 @@
+NWP WORKSTATION    /    FIRST RUN
+
+For a real forecast, extract the whole ZIP into its own folder.
+
+  Windows 11 x64   Double-click Forecast.cmd with WSL2 enabled.
+  Ubuntu 24.04     Allow Forecast.sh to run as a program, then open it.
+
+Leave the launcher open. You do not need to type commands.
+
+1. Select Install and open. Review the required downloads first.
+   Allow 60 GiB for a new Windows installation or 52 GiB on Ubuntu.
+   Already have working WRF and WPS? Select Use installed models.
+
+2. Select your forecast center. Choose Prepare a small forecast.
+   Review the grid and the size of the NOAA downloads.
+
+3. Choose Start forecast. Follow progress under Jobs.
+   When the map opens, hover over a location or click to pin it.
+
+For practice without WRF, use open.cmd or open.sh instead.
+No AI model, cloud subscription or API key is required.
+
+See docs/install.md for Windows features, permissions and troubleshooting.
+https://github.com/saifal525/NWP-Workstation

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nwp-workstation"
-version = "0.3.0a1"
+version = "0.4.0a1"
 license = {file = "LICENSE"}
 description = "Local WRF experiment planning, visualization and verification"
 authors = [{name="Saif Obaid Saif AlDarmaki"}]

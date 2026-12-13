@@ -1,5 +1,11 @@
 # What has been exercised
 
+## First forecast installer · 0.4.0 alpha 1
+
+On 13 December 2026 the browser installer compiled WRF 4.7.1 and WPS 4.7.0 under a separate home directory on Ubuntu 24.04 x86-64 in WSL2. It extracted a cached, checksum-verified UCAR geography archive. The compiler and Ubuntu dependencies were already installed. We checked the package plan in simulation mode. We tested Windows distribution detection. A fresh Windows distribution import, installing missing system packages with elevated privileges and a native Ubuntu desktop remain unverified.
+
+The small forecast button selected 00 UTC on 13 December for 48° N, 7.2° E. With two MPI ranks and validated cached GFS inputs, the new executables completed geogrid, ungrib, metgrid, real and wrf at 27 km. The viewer opened the seven hourly frames automatically. An overlapping request was rejected by the worker lock. Review and submission now check this lock too. After reopening the installer and confirming all three paths were recovered, we ran another six-hour forecast on four ranks. All five stages completed and the browser opened the second set of seven frames. These checks establish execution and file readability. Forecast skill was not evaluated.
+
 ## Browser and MCP release checks
 
 On 13 December 2026, the browser launched two six-hour 27 → 9 km, four-rank experiments under Ubuntu 24.04 on WSL2. One reused cached GFS from 4 December 12 UTC. The other checked NOAA availability and downloaded f000 and f006 for 13 December 00 UTC within a 966 MiB cap. Both completed geogrid, ungrib, metgrid, real and wrf, with seven hourly files per domain. The first run automatically opened d01 and we selected d02 from Jobs. We used an isolated experiment root. No LLM was involved in these numerical runs.

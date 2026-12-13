@@ -1,6 +1,6 @@
 """Cross-platform installer. No shell evaluation, global pip or user profile edits."""
 
-import argparse, subprocess, sys, os, json, shutil, venv
+import argparse, subprocess, sys, os, json, shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -116,6 +116,8 @@ def main():
     if not PY.exists():
         if ENV.exists():
             sys.exit("Incomplete environment. Inspect it manually.")
+        import venv
+
         venv.create(ENV, with_pip=True)
     call(
         PY,

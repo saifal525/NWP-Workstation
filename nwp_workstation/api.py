@@ -12,7 +12,7 @@ from .schemas import Config, Rain
 def create(data, domain=1, session=None):
     frames = view.timeline(data, domain)
     app = FastAPI(
-        title="NWP Workstation", version="0.3.0a1", docs_url=None, redoc_url=None
+        title="NWP Workstation", version="0.4.0a1", docs_url=None, redoc_url=None
     )
     from .routes2d import register
     from .products import chart_types

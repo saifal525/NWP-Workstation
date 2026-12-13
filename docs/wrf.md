@@ -1,6 +1,6 @@
 # Six hours over the central Great Plains
 
-This tutorial uses an external distributed-memory WRF-ARW 4.7.1 build and WPS 4.7.0, default static geography and GFS 0.25° pressure-level GRIB2. Consult the [WRF build guide](https://www2.mmm.ucar.edu/wrf/users/wrf_users_guide/build/html/compiling.html), [WPS documentation](https://www2.mmm.ucar.edu/wrf/users/wrf_users_guide/build/html/wps.html) and [WRF namelist reference](https://www2.mmm.ucar.edu/wrf/users/wrf_users_guide/build/html/namelist_variables.html). Install separately under their terms. Use the MPI launcher matching your compiler and model build. Run on a Linux filesystem. Windows drives cannot represent normal WRF history names with colons.
+This tutorial uses an external distributed-memory WRF-ARW 4.7.1 build and WPS 4.7.0, default static geography and GFS 0.25° pressure-level GRIB2. Consult the [WRF build guide](https://www2.mmm.ucar.edu/wrf/users/wrf_users_guide/build/html/compiling.html), [WPS documentation](https://www2.mmm.ucar.edu/wrf/users/wrf_users_guide/build/html/wps.html) and [WRF namelist reference](https://www2.mmm.ucar.edu/wrf/users/wrf_users_guide/build/html/namelist_variables.html). The desktop launcher can retrieve these separately under their own terms. Use the MPI launcher matching your compiler and model build. Run on a Linux filesystem. Windows drives cannot represent normal WRF history names with colons.
 
 ## Browser walkthrough
 

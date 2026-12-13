@@ -4,7 +4,7 @@
 
 [Saif Obaid Saif AlDarmaki](https://github.com/saifal525) · Research alpha · [First run](docs/install.md) · [WRF tutorial](docs/wrf.md) · [Local models](docs/local-models.md) · [Validation](docs/validation.md)
 
-[Download v0.3.0-alpha.1](https://github.com/saifal525/NWP-Workstation/releases/tag/v0.3.0-alpha.1) · [Watch the quick start](https://github.com/saifal525/NWP-Workstation/releases/download/v0.2.0-alpha.1/Quickstart.mp4) · [See a real WRF case](https://github.com/saifal525/NWP-Workstation/releases/download/v0.2.0-alpha.1/Overview.mp4)
+[Download v0.4.0-alpha.1](https://github.com/saifal525/NWP-Workstation/releases/tag/v0.4.0-alpha.1) · [Watch the quick start](https://github.com/saifal525/NWP-Workstation/releases/download/v0.2.0-alpha.1/Quickstart.mp4) · [See a real WRF case](https://github.com/saifal525/NWP-Workstation/releases/download/v0.2.0-alpha.1/Overview.mp4)
 
 **Run WRF from your browser, then explore maps, point values and vertical profiles.** Switch forecast products without rerunning the solver or writing a plotting script for every diagnostic. No AI account is required.
 
@@ -12,13 +12,21 @@
 
 ## Run a forecast without a terminal or an LLM
 
-Once your Linux solver stack is installed, you can go from a GFS cycle to WRF maps entirely in the application. The wizard installs the workstation's Python packages. You supply [WRF, WPS, matching MPI and static geography](docs/wrf.md) separately. The offline practice viewer below works without them.
+Start with the **[source ZIP](https://github.com/saifal525/NWP-Workstation/archive/refs/tags/v0.4.0-alpha.1.zip)**. Extract the whole folder. Setup can build WRF and WPS, install their prerequisites and retrieve global terrain and land-use data.
 
-1. Extract the [release ZIP](https://github.com/saifal525/NWP-Workstation/archive/refs/tags/v0.3.0-alpha.1.zip) to a new folder. On **Windows 11** with Ubuntu as your default WSL2 distribution, double-click **Forecast.cmd**. On **Linux**, allow **Forecast.sh** to run as a program and choose **Run** in your file manager.
-2. In the browser, check the three installation folders and click **Install Python packages from PyPI and open** on first use. Keep the launcher running. [Prerequisites and setup help](docs/install.md)
-3. Choose **Find latest GFS**, or use an existing cached cycle. Enter latitude and longitude in degrees, spacing in km, duration in hours and MPI ranks. Try **27, 9** for a two-domain experiment. The prefilled historical date is for replay.
-4. Choose **Validate and estimate** to review the grid, then **Review inputs & run**. Check the download cap and computing requirements before **Start forecast**.
-5. **Jobs** tracks downloads, WPS, real and WRF. Stay on Jobs for automatic opening of the parent domain, or return later and choose **Open d01** or **Open d02**. Click a cell and move the forecast slider.
+1. **Windows 11 x64** with WSL2 enabled · Double-click **Forecast.cmd**. **Ubuntu 24.04 x86-64** · In file properties allow **Forecast.sh** to run as a program, then choose **Run**. [Windows setup and prerequisites](docs/install.md)
+2. Choose **Install and open** after reviewing the downloads. Allow 52 GiB free on Linux, or 60 GiB on Windows for a new Ubuntu environment. The build can take an hour or more. Leave the launcher running. Already have WRF, WPS and geography? Expand **Use installed models**.
+3. Enter your latitude and longitude. Choose **Prepare a small forecast** to find a recent NOAA GFS cycle and preview a six-hour, 27 km grid. Review the map and download size. Choose **Start forecast**.
+4. Follow downloads, WPS, real and WRF in **Jobs**. The viewer opens when the run completes. Click a cell and move the time slider.
+
+For two grids, choose **Find latest GFS**, enter **27, 9** in the spacing field and choose **Validate and estimate → Review inputs & run → Start forecast**. Open each grid from **Jobs**. The prefilled historical date is for replay.
+
+<details>
+<summary>See the first-run wizard</summary>
+
+![Ubuntu setup with no solver folders detected](docs/setup.png)
+
+</details>
 
 <details>
 <summary>See the forecast review screen</summary>
@@ -31,7 +39,7 @@ Once your Linux solver stack is installed, you can go from a GFS cycle to WRF ma
 
 ## Try the viewer without WRF
 
-1. Download the [source ZIP](https://github.com/saifal525/NWP-Workstation/archive/refs/tags/v0.3.0-alpha.1.zip) and extract it.
+1. Download the [source ZIP](https://github.com/saifal525/NWP-Workstation/archive/refs/tags/v0.4.0-alpha.1.zip) and extract it.
 2. **Windows 11** — Double-click `open.cmd`. **Linux or Ubuntu on WSL2** — Open a terminal in the extracted directory and run `sh open.sh`.
 3. Confirm the science installation and open the practice viewer. Return with the same launcher next time.
 
@@ -58,7 +66,7 @@ cd NWP-Workstation
 
 **Linux or Ubuntu in WSL2** · Run `./install` and choose a profile. For repeated use activate the environment with `. .nwp-linux/bin/activate`. On Windows use `.nwp-win\Scripts\Activate.ps1` in PowerShell.
 
-The installer checks the computer, offers to install missing Python dependencies and can launch the offline demonstration. Simulation requires externally installed WRF, WPS and geography. [Installation profiles, prerequisite checks and manual setup](docs/install.md).
+The installer checks the computer, offers to install missing Python dependencies and can launch the offline demonstration. For automatic model setup use the Forecast launcher. The developer installer can connect existing builds. [Installation profiles, prerequisite checks and manual setup](docs/install.md).
 
 ```sh
 nwp doctor

@@ -148,3 +148,14 @@ def test_local_draft(client, monkeypatch):
     data["start"] = "2026-12-04T12"
     assert client.post("/suggest", json=body).status_code == 422
     assert client.post("/suggest", json=dict(body, port=80)).status_code == 422
+
+
+def test_busy_solver_before_submission(client, tmp_path):
+    fcntl = pytest.importorskip("fcntl")
+    with (tmp_path / ".solver.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        recipe = Recipe(**CONFIG)
+        with pytest.raises(ValueError, match="already running"):
+            forecast.review(recipe)
+        with pytest.raises(ValueError, match="already running"):
+            forecast.launch(recipe, 0)
